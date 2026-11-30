@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DEFAULT_CATEGORIES } from "../Admin Pannel/AdminDashbord";
+import { compressImage, safeSaveUserListings } from "../../lib/storageUtils";
 
 // Sample Demo Photos for fast testing
 const QUICK_SAMPLE_PHOTOS = [
@@ -79,34 +80,34 @@ export default function AddBusinessPage() {
     const subCategories = selectedGroup?.items || [];
 
     // Handle logo file upload
-    const handleLogoUpload = (e) => {
+    const handleLogoUpload = async (e) => {
         const file = e.target.files?.[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setLogo(reader.result);
-            };
-            reader.readAsDataURL(file);
+            try {
+                const compressed = await compressImage(file, 240, 240, 0.7);
+                setLogo(compressed);
+            } catch (err) {
+                console.error("Error compressing logo:", err);
+            }
         }
     };
 
     // Handle 3-4 photos upload
-    const handlePhotosUpload = (e) => {
+    const handlePhotosUpload = async (e) => {
         const files = Array.from(e.target.files || []);
         if (files.length === 0) return;
+        const remaining = 4 - photos.length;
+        if (remaining <= 0) return;
+        const toProcess = files.slice(0, remaining);
 
-        files.slice(0, 4 - photos.length).forEach((file) => {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPhotos((prev) => {
-                    if (prev.length < 4) {
-                        return [...prev, reader.result];
-                    }
-                    return prev;
-                });
-            };
-            reader.readAsDataURL(file);
-        });
+        try {
+            const compressedPhotos = await Promise.all(
+                toProcess.map((f) => compressImage(f, 640, 480, 0.65))
+            );
+            setPhotos((prev) => [...prev, ...compressedPhotos.filter(Boolean)].slice(0, 4));
+        } catch (err) {
+            console.error("Error compressing photos:", err);
+        }
     };
 
     const handleRemovePhoto = (index) => {
@@ -167,7 +168,7 @@ export default function AddBusinessPage() {
                 } catch (e) {}
             }
             const updated = [newListing, ...existing.filter(l => l.id !== newListing.id)];
-            localStorage.setItem("sn_user_listings", JSON.stringify(updated));
+            safeSaveUserListings(updated);
             window.dispatchEvent(new Event("storage"));
             window.dispatchEvent(new Event("sn_listings_updated"));
             window.dispatchEvent(new Event("sn_ads_updated"));

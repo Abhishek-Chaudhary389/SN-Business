@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { CategoryIcon, DEFAULT_RECENT_LISTINGS, FEATURED_SERVICE_CARDS } from "../Home/page";
+import { compressImage, safeSaveUserListings, safeSetItem, sanitizeStoredListings } from "../../lib/storageUtils";
 
 function GridCardsIcon({ className = "w-4 h-4" }) {
     return (
@@ -480,7 +481,7 @@ export default function AdminDashboard({ onLogout }) {
                                           item.title !== "Royal Grand Banquet Hall & Marriage Lawn"
                             );
                             if (cleanListings.length !== parsedListings.length) {
-                                localStorage.setItem("sn_user_listings", JSON.stringify(cleanListings));
+                                safeSaveUserListings(cleanListings);
                             }
                             setUserListings(cleanListings);
                             return;
@@ -541,7 +542,7 @@ export default function AdminDashboard({ onLogout }) {
     const saveCategories = (newCategories) => {
         setCategories(newCategories);
         if (typeof window !== "undefined") {
-            localStorage.setItem("sn_business_categories", JSON.stringify(newCategories));
+            safeSetItem("sn_business_categories", newCategories);
         }
     };
 
@@ -549,7 +550,7 @@ export default function AdminDashboard({ onLogout }) {
     const saveFeaturedCards = (newCards) => {
         setFeaturedCards(newCards);
         if (typeof window !== "undefined") {
-            localStorage.setItem("sn_featured_service_cards", JSON.stringify(newCards));
+            safeSetItem("sn_featured_service_cards", newCards);
             window.dispatchEvent(new Event("storage"));
             window.dispatchEvent(new Event("sn_featured_cards_updated"));
         }
@@ -559,7 +560,7 @@ export default function AdminDashboard({ onLogout }) {
     const saveSpecialAds = (newAds) => {
         setSpecialAds(newAds);
         if (typeof window !== "undefined") {
-            localStorage.setItem("sn_special_ads", JSON.stringify(newAds));
+            safeSetItem("sn_special_ads", newAds);
             window.dispatchEvent(new Event("storage"));
             window.dispatchEvent(new Event("sn_ads_updated"));
         }
@@ -569,7 +570,7 @@ export default function AdminDashboard({ onLogout }) {
     const saveUserListings = (newListings) => {
         setUserListings(newListings);
         if (typeof window !== "undefined") {
-            localStorage.setItem("sn_user_listings", JSON.stringify(newListings));
+            safeSaveUserListings(newListings);
             window.dispatchEvent(new Event("storage"));
             window.dispatchEvent(new Event("sn_listings_updated"));
             window.dispatchEvent(new Event("sn_ads_updated"));
@@ -764,20 +765,17 @@ export default function AdminDashboard({ onLogout }) {
         }
     };
 
-    const handleImageUpload = (e) => {
+    const handleImageUpload = async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        if (file.size > 2.5 * 1024 * 1024) {
-            alert("फ़ोटो का साइज़ 2.5 MB से कम होना चाहिए!");
-            return;
-        }
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            if (event.target?.result) {
-                setAdForm((prev) => ({ ...prev, image: event.target.result }));
+        try {
+            const compressed = await compressImage(file, 800, 500, 0.7);
+            if (compressed) {
+                setAdForm((prev) => ({ ...prev, image: compressed }));
             }
-        };
-        reader.readAsDataURL(file);
+        } catch (err) {
+            console.error("Error compressing ad image:", err);
+        }
     };
 
     // Calculate totals

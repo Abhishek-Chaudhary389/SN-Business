@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Footer from "../Footer/page";
 import UserLoginForm from "../User Login/UserLoginForm";
+import { safeSaveUserListings } from "../../lib/storageUtils";
 
 // --- Vector Icons ---
 function CompassIcon({ className = "w-4 h-4" }) {
@@ -1058,7 +1059,7 @@ export default function HomePage() {
                                           item.title !== "Royal Grand Banquet Hall & Marriage Lawn"
                             );
                             if (cleanListings.length !== parsedUser.length) {
-                                localStorage.setItem("sn_user_listings", JSON.stringify(cleanListings));
+                                safeSaveUserListings(cleanListings);
                             }
                             setUserListings(cleanListings);
 

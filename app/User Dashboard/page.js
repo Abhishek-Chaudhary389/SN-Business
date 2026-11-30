@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Footer from "../Footer/page";
 import { DEFAULT_CATEGORIES } from "../Admin Pannel/AdminDashbord";
+import { compressImage, safeSaveUserListings, sanitizeStoredListings } from "../../lib/storageUtils";
 
 // --- Vector Icons ---
 function DashboardIcon({ className = "w-4 h-4" }) {
@@ -223,23 +224,8 @@ export default function UserDashboardPage() {
             }
 
             const loadListings = () => {
-                const savedListings = localStorage.getItem("sn_user_listings");
-                if (savedListings) {
-                    try {
-                        const parsed = JSON.parse(savedListings);
-                        if (Array.isArray(parsed)) {
-                            const clean = parsed.filter(item => !item.id?.toString().startsWith("biz-"));
-                            if (clean.length !== parsed.length) {
-                                localStorage.setItem("sn_user_listings", JSON.stringify(clean));
-                            }
-                            setListings(clean);
-                            return;
-                        }
-                    } catch (e) {
-                        console.error("Failed to parse listings", e);
-                    }
-                }
-                setListings([]);
+                const clean = sanitizeStoredListings();
+                setListings(clean);
             };
             loadListings();
 
@@ -274,24 +260,32 @@ export default function UserDashboardPage() {
     const selectedGroup = categories.find((c) => c.id === selectedMainCatId);
     const subCategories = selectedGroup?.items || [];
 
-    const handleLogoUpload = (e) => {
+    const handleLogoUpload = async (e) => {
         const file = e.target.files?.[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => setLogo(reader.result);
-            reader.readAsDataURL(file);
+            try {
+                const compressed = await compressImage(file, 240, 240, 0.7);
+                setLogo(compressed);
+            } catch (err) {
+                console.error("Error compressing logo", err);
+            }
         }
     };
 
-    const handlePhotosUpload = (e) => {
+    const handlePhotosUpload = async (e) => {
         const files = Array.from(e.target.files || []);
-        files.slice(0, 4 - photos.length).forEach((file) => {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPhotos((prev) => (prev.length < 4 ? [...prev, reader.result] : prev));
-            };
-            reader.readAsDataURL(file);
-        });
+        if (files.length === 0) return;
+        const remaining = 4 - photos.length;
+        if (remaining <= 0) return;
+        const toProcess = files.slice(0, remaining);
+        try {
+            const compressedList = await Promise.all(
+                toProcess.map((f) => compressImage(f, 640, 480, 0.65))
+            );
+            setPhotos((prev) => [...prev, ...compressedList.filter(Boolean)].slice(0, 4));
+        } catch (err) {
+            console.error("Error compressing photos", err);
+        }
     };
 
     const handleRemovePhoto = (index) => {
@@ -357,7 +351,7 @@ export default function UserDashboardPage() {
                 } catch (err) {}
             }
             const updated = [newItem, ...existingListings.filter(l => l.id !== newItem.id)];
-            localStorage.setItem("sn_user_listings", JSON.stringify(updated));
+            safeSaveUserListings(updated);
             setListings(updated);
             window.dispatchEvent(new Event("storage"));
             window.dispatchEvent(new Event("sn_listings_updated"));
@@ -394,7 +388,7 @@ export default function UserDashboardPage() {
                         const parsed = JSON.parse(saved);
                         if (Array.isArray(parsed)) {
                             updatedList = parsed.filter((l) => l.id !== id);
-                            localStorage.setItem("sn_user_listings", JSON.stringify(updatedList));
+                            safeSaveUserListings(updatedList);
                         }
                     } catch (e) {}
                 }
