@@ -2950,18 +2950,25 @@ export default function HomePage() {
 
             {/* Global Toast Notification Popup */}
             {toastNotification.show && (
-                <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-3 duration-200">
-                    <div className={`px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border text-xs sm:text-sm font-bold text-white ${
+                <div className="fixed top-6 right-6 z-[99999] max-w-md w-auto animate-in fade-in slide-in-from-top-4 duration-200">
+                    <div className={`px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3.5 border-2 text-xs sm:text-sm font-bold text-white ${
                         toastNotification.type === "delete"
-                            ? "bg-rose-900/95 border-rose-500 shadow-rose-950/40"
-                            : "bg-slate-900/95 border-emerald-500 shadow-black/40"
+                            ? "bg-rose-900/98 border-rose-500 shadow-rose-950/50"
+                            : "bg-emerald-900/98 border-emerald-400 shadow-emerald-950/50"
                     }`}>
-                        <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
-                            toastNotification.type === "delete" ? "bg-rose-500/20 text-rose-400" : "bg-emerald-500/20 text-emerald-400"
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                            toastNotification.type === "delete" ? "bg-rose-500/30 text-rose-300" : "bg-emerald-500/30 text-emerald-200 text-lg"
                         }`}>
                             {toastNotification.type === "delete" ? "🗑️" : "✓"}
                         </div>
-                        <span className="leading-snug">{toastNotification.message}</span>
+                        <span className="leading-snug flex-1">{toastNotification.message}</span>
+                        <button
+                            type="button"
+                            onClick={() => setToastNotification({ show: false, message: "", type: "success" })}
+                            className="text-white/60 hover:text-white text-xs px-1.5 py-0.5 rounded cursor-pointer"
+                        >
+                            ✕
+                        </button>
                     </div>
                 </div>
             )}

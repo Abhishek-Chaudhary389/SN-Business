@@ -1142,9 +1142,10 @@ export default function AdminDashboard({ onLogout }) {
         <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans flex selection:bg-rose-500 selection:text-white relative">
             {/* Toast Notification */}
             {toastMessage && (
-                <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700 animate-in fade-in slide-in-from-bottom duration-200">
-                    <CheckIcon className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span className="text-xs font-bold">{toastMessage}</span>
+                <div className="fixed top-6 right-6 z-[99999] bg-slate-900/98 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border-2 border-emerald-500 animate-in fade-in slide-in-from-top-4 duration-200 max-w-md">
+                    <CheckIcon className="w-5 h-5 text-emerald-400 shrink-0" />
+                    <span className="text-xs sm:text-sm font-bold flex-1">{toastMessage}</span>
+                    <button onClick={() => setToastMessage("")} className="text-white/60 hover:text-white text-xs px-1.5 py-0.5 rounded cursor-pointer">✕</button>
                 </div>
             )}
 

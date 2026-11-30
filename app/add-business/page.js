@@ -123,7 +123,7 @@ export default function AddBusinessPage() {
     };
 
     // Form Submission
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (!companyName.trim() || !phone.trim() || !selectedMainCatId || !selectedSubCatId) {
             showPopup("कृपया सभी आवश्यक फ़ील्ड (कंपनी नाम, मोबाइल नंबर, मुख्य व सब-कैटेगरी) भरें।", "delete");
@@ -132,53 +132,80 @@ export default function AddBusinessPage() {
 
         setIsSubmitting(true);
 
-        const subCatObj = subCategories.find((s) => s.id === selectedSubCatId);
-        const subCatTitle = subCatObj ? subCatObj.title : selectedSubCatId;
+        try {
+            const subCatObj = subCategories.find((s) => s.id === selectedSubCatId);
+            const subCatTitle = subCatObj ? subCatObj.title : selectedSubCatId;
 
-        const newListing = {
-            id: `listing-${Date.now()}`,
-            title: companyName.trim(),
-            owner: ownerName.trim() || "SN Business Vendor",
-            logo: logo || "",
-            photos: photos.length > 0 ? photos : [],
-            phone: phone.trim(),
-            email: email.trim(),
-            city: city,
-            address: address.trim() || city,
-            category: subCatTitle, // for backwards compatibility
-            mainCategory: selectedGroup ? selectedGroup.title : "GENERAL",
-            mainCategoryId: selectedMainCatId,
-            subCategory: subCatTitle,
-            subCategoryId: selectedSubCatId,
-            services: services.trim() || subCatTitle,
-            description: description.trim() || `${companyName} offers verified ${subCatTitle} services in ${city}.`,
-            status: "pending", // Waiting for Admin Approval
-            createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
-        };
-
-        if (typeof window !== "undefined") {
-            let existing = [];
-            const saved = localStorage.getItem("sn_user_listings");
-            if (saved) {
+            // Auto-compress logo if large data URI
+            let finalLogo = logo;
+            if (finalLogo && typeof finalLogo === "string" && finalLogo.startsWith("data:") && finalLogo.length > 50000) {
                 try {
-                    const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed)) {
-                        existing = parsed.filter(item => !item.id?.toString().startsWith("biz-"));
-                    }
-                } catch (e) {}
+                    finalLogo = await compressImage(finalLogo, 240, 240, 0.7);
+                } catch (err) {}
             }
-            const updated = [newListing, ...existing.filter(l => l.id !== newListing.id)];
-            safeSaveUserListings(updated);
-            window.dispatchEvent(new Event("storage"));
-            window.dispatchEvent(new Event("sn_listings_updated"));
-            window.dispatchEvent(new Event("sn_ads_updated"));
-        }
 
-        setTimeout(() => {
+            // Auto-compress photos if large data URIs
+            let finalPhotos = photos;
+            if (Array.isArray(photos) && photos.length > 0) {
+                try {
+                    finalPhotos = await Promise.all(
+                        photos.map(async (p) => {
+                            if (typeof p === "string" && p.startsWith("data:") && p.length > 50000) {
+                                return await compressImage(p, 640, 480, 0.65);
+                            }
+                            return p;
+                        })
+                    );
+                } catch (err) {}
+            }
+
+            const newListing = {
+                id: `listing-${Date.now()}`,
+                title: companyName.trim(),
+                owner: ownerName.trim() || "SN Business Vendor",
+                logo: finalLogo || "",
+                photos: finalPhotos.length > 0 ? finalPhotos : [],
+                phone: phone.trim(),
+                email: email.trim(),
+                city: city,
+                address: address.trim() || city,
+                category: subCatTitle, // for backwards compatibility
+                mainCategory: selectedGroup ? selectedGroup.title : "GENERAL",
+                mainCategoryId: selectedMainCatId,
+                subCategory: subCatTitle,
+                subCategoryId: selectedSubCatId,
+                services: services.trim() || subCatTitle,
+                description: description.trim() || `${companyName} offers verified ${subCatTitle} services in ${city}.`,
+                status: "pending", // Waiting for Admin Approval
+                createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+            };
+
+            if (typeof window !== "undefined") {
+                let existing = [];
+                const saved = localStorage.getItem("sn_user_listings");
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed)) {
+                            existing = parsed.filter(item => !item.id?.toString().startsWith("biz-"));
+                        }
+                    } catch (e) {}
+                }
+                const updated = [newListing, ...existing.filter(l => l.id !== newListing.id)];
+                safeSaveUserListings(updated);
+                window.dispatchEvent(new Event("storage"));
+                window.dispatchEvent(new Event("sn_listings_updated"));
+                window.dispatchEvent(new Event("sn_ads_updated"));
+            }
+
             setIsSubmitting(false);
             setIsSubmitted(true);
             showPopup("✓ आपकी लिस्टिंग सफलतापूर्वक सबमिट हो गई! एडमिन द्वारा सत्यापन के बाद यह लाइव हो जाएगी।");
-        }, 600);
+        } catch (error) {
+            console.error("Add business submission error:", error);
+            showPopup("त्रुटि: लिस्टिंग सबमिट नहीं हो पाई। पुनः प्रयास करें।", "delete");
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -626,18 +653,25 @@ export default function AddBusinessPage() {
 
             {/* Global Toast Notification Popup */}
             {toastNotification.show && (
-                <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-3 duration-200">
-                    <div className={`px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border text-xs sm:text-sm font-bold text-white ${
+                <div className="fixed top-6 right-6 z-[99999] max-w-md w-auto animate-in fade-in slide-in-from-top-4 duration-200">
+                    <div className={`px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3.5 border-2 text-xs sm:text-sm font-bold text-white ${
                         toastNotification.type === "delete"
-                            ? "bg-rose-900/95 border-rose-500 shadow-rose-950/40"
-                            : "bg-slate-900/95 border-emerald-500 shadow-black/40"
+                            ? "bg-rose-900/98 border-rose-500 shadow-rose-950/50"
+                            : "bg-emerald-900/98 border-emerald-400 shadow-emerald-950/50"
                     }`}>
-                        <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
-                            toastNotification.type === "delete" ? "bg-rose-500/20 text-rose-400" : "bg-emerald-500/20 text-emerald-400"
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                            toastNotification.type === "delete" ? "bg-rose-500/30 text-rose-300" : "bg-emerald-500/30 text-emerald-200 text-lg"
                         }`}>
                             {toastNotification.type === "delete" ? "🗑️" : "✓"}
                         </div>
-                        <span className="leading-snug">{toastNotification.message}</span>
+                        <span className="leading-snug flex-1">{toastNotification.message}</span>
+                        <button
+                            type="button"
+                            onClick={() => setToastNotification({ show: false, message: "", type: "success" })}
+                            className="text-white/60 hover:text-white text-xs px-1.5 py-0.5 rounded cursor-pointer"
+                        >
+                            ✕
+                        </button>
                     </div>
                 </div>
             )}
