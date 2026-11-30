@@ -885,6 +885,106 @@ export const DEFAULT_RECENT_LISTINGS = [
     },
 ];
 
+// Curated Services Showcase (Wedding Requisites, Beauty & Spa, Repairs & Services, Daily Needs)
+export const FEATURED_SERVICE_CARDS = [
+    {
+        id: "wedding-requisites",
+        title: "Wedding Requisites",
+        items: [
+            {
+                id: "banquet-halls",
+                title: "Banquet Halls",
+                sub: "मैरिज हॉल व बैंक्वेट लॉन",
+                image: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80",
+            },
+            {
+                id: "bridal-requisite",
+                title: "Bridal Requisite",
+                sub: "दुल्हन श्रृंगार, लहंगा व ज्वेलरी",
+                image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80",
+            },
+            {
+                id: "caterers",
+                title: "Caterers",
+                sub: "शादी-समारोह केटरिंग व हलवाई",
+                image: "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=600&q=80",
+            },
+        ],
+    },
+    {
+        id: "beauty-spa",
+        title: "Beauty & Spa",
+        items: [
+            {
+                id: "beauty-parlours",
+                title: "Beauty Parlours",
+                sub: "लेडीज ब्यूटी पार्लर",
+                image: "https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=600&q=80",
+            },
+            {
+                id: "spa-massages",
+                title: "Spa & Massages",
+                sub: "वेलनेस स्पा एवं बॉडी मसाज",
+                image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80",
+            },
+            {
+                id: "salons",
+                title: "Salons",
+                sub: "यूनिसेक्स व मेन्स हेयर सैलून",
+                image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80",
+            },
+        ],
+    },
+    {
+        id: "repairs-services",
+        title: "Repairs & Services",
+        items: [
+            {
+                id: "ac-service",
+                title: "AC Service",
+                sub: "एसी इंस्टॉलेशन, गैस व रिपेयर",
+                image: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=600&q=80",
+            },
+            {
+                id: "car-service",
+                title: "Car Service",
+                sub: "कार वॉश, डेंटिंग व रिपेयर",
+                image: "https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=600&q=80",
+            },
+            {
+                id: "bike-service",
+                title: "Bike Service",
+                sub: "टू-व्हीलर सर्विस व गैराज",
+                image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=80",
+            },
+        ],
+    },
+    {
+        id: "daily-needs",
+        title: "Daily Needs",
+        items: [
+            {
+                id: "movies",
+                title: "Movies",
+                sub: "सिनेमा टिकट, शो व मॉल",
+                image: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80",
+            },
+            {
+                id: "grocery",
+                title: "Grocery",
+                sub: "किराना दुकान व सुपरमार्केट",
+                image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80",
+            },
+            {
+                id: "electricians",
+                title: "Electricians",
+                sub: "वायरिंग, इन्वर्टर व इलेक्ट्रिकल",
+                image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=600&q=80",
+            },
+        ],
+    },
+];
+
 export default function HomePage() {
     const [selectedCity, setSelectedCity] = useState("Gorakhpur");
     const [searchQuery, setSearchQuery] = useState("");
@@ -895,6 +995,7 @@ export default function HomePage() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [recentListings, setRecentListings] = useState(DEFAULT_RECENT_LISTINGS);
     const [selectedListing, setSelectedListing] = useState(null);
+    const [featuredCards, setFeaturedCards] = useState(FEATURED_SERVICE_CARDS);
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -902,6 +1003,24 @@ export default function HomePage() {
             if (savedCity) {
                 setSelectedCity(savedCity);
             }
+
+            const refreshFeaturedCards = () => {
+                const saved = localStorage.getItem("sn_featured_service_cards");
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            setFeaturedCards(parsed);
+                            return;
+                        }
+                    } catch (e) {
+                        console.error("Failed to parse sn_featured_service_cards", e);
+                    }
+                }
+                setFeaturedCards(FEATURED_SERVICE_CARDS);
+            };
+
+            refreshFeaturedCards();
 
             const refreshListings = () => {
                 let baseListings = DEFAULT_RECENT_LISTINGS;
@@ -949,14 +1068,19 @@ export default function HomePage() {
                 if (!e.key || e.key === "sn_special_ads" || e.key === "sn_user_listings") {
                     refreshListings();
                 }
+                if (!e.key || e.key === "sn_featured_service_cards") {
+                    refreshFeaturedCards();
+                }
             };
             window.addEventListener("storage", handleStorageChange);
             window.addEventListener("sn_ads_updated", refreshListings);
             window.addEventListener("sn_listings_updated", refreshListings);
+            window.addEventListener("sn_featured_cards_updated", refreshFeaturedCards);
             return () => {
                 window.removeEventListener("storage", handleStorageChange);
                 window.removeEventListener("sn_ads_updated", refreshListings);
                 window.removeEventListener("sn_listings_updated", refreshListings);
+                window.removeEventListener("sn_featured_cards_updated", refreshFeaturedCards);
             };
         }
     }, []);
@@ -1761,6 +1885,54 @@ export default function HomePage() {
                 </section>
 
 
+                {/* 3.5 CURATED SERVICES & ESSENTIALS (EXACT SCREENSHOT LAYOUT) */}
+                <section className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 md:gap-5">
+                        {featuredCards.map((card) => (
+                            <div
+                                key={card.id}
+                                className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3.5 sm:p-5 shadow-2xs hover:shadow-md transition-shadow duration-200"
+                            >
+                                <h3 className="text-sm sm:text-base md:text-[17px] font-bold text-slate-900 tracking-tight mb-2.5 sm:mb-3.5">
+                                    {card.title}
+                                </h3>
+
+                                <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
+                                    {card.items.map((item) => (
+                                        <div
+                                            key={item.id}
+                                            onClick={() => {
+                                                setSelectedCategory({
+                                                    id: item.id,
+                                                    title: item.title,
+                                                    sub: item.sub,
+                                                    image: item.image,
+                                                    iconType: "default",
+                                                });
+                                                setActiveModal("category-detail");
+                                            }}
+                                            className="group flex flex-col items-center cursor-pointer text-center"
+                                        >
+                                            <div className="relative w-full aspect-[4/3] rounded-lg sm:rounded-xl overflow-hidden bg-slate-100 border border-slate-200/60 shadow-2xs">
+                                                <img
+                                                    src={item.image}
+                                                    alt={item.title}
+                                                    loading="lazy"
+                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                />
+                                            </div>
+                                            <span className="mt-1.5 sm:mt-2 text-center text-[11px] sm:text-[12.5px] font-medium text-slate-800 group-hover:text-blue-600 transition-colors line-clamp-1">
+                                                {item.title}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+
                 {/* 3.6 SPECIAL ADVERTISEMENT SECTION */}
                 <section className="space-y-3.5 pt-2">
                     {/* Premium Section Header with Gradient Accent & Tag */}
@@ -2386,7 +2558,15 @@ export default function HomePage() {
                             <div className="space-y-4">
                                 <div className="flex items-center gap-3">
                                     <div className="shrink-0">
-                                        <CategoryIcon type={selectedCategory.iconType} />
+                                        {selectedCategory.image ? (
+                                            <img
+                                                src={selectedCategory.image}
+                                                alt={selectedCategory.title}
+                                                className="w-14 h-14 rounded-2xl object-cover border border-slate-200 shadow-2xs"
+                                            />
+                                        ) : (
+                                            <CategoryIcon type={selectedCategory.iconType} />
+                                        )}
                                     </div>
                                     <div>
                                         <h3 className="text-base font-bold text-slate-900 leading-tight">

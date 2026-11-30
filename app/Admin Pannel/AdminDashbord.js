@@ -1,7 +1,35 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { CategoryIcon, DEFAULT_RECENT_LISTINGS } from "../Home/page";
+import { CategoryIcon, DEFAULT_RECENT_LISTINGS, FEATURED_SERVICE_CARDS } from "../Home/page";
+
+function GridCardsIcon({ className = "w-4 h-4" }) {
+    return (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+    );
+}
+
+const SAMPLE_IMAGE_PRESETS = [
+    { label: "Banquet Hall", url: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80" },
+    { label: "Bridal Jewellery", url: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80" },
+    { label: "Catering Banquet", url: "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=600&q=80" },
+    { label: "Beauty Parlour", url: "https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=600&q=80" },
+    { label: "Spa Massage", url: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80" },
+    { label: "Hair Salon", url: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80" },
+    { label: "AC Repair", url: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=600&q=80" },
+    { label: "Car Service", url: "https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=600&q=80" },
+    { label: "Bike Service", url: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=80" },
+    { label: "Cinema Movies", url: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80" },
+    { label: "Grocery Market", url: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80" },
+    { label: "Electrician", url: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=600&q=80" },
+    { label: "Doctor Clinic", url: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80" },
+    { label: "Fitness Gym", url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80" }
+];
 
 function PhotoIcon({ className = "w-4 h-4" }) {
     return (
@@ -373,6 +401,22 @@ export default function AdminDashboard({ onLogout }) {
         status: "active"
     });
 
+    // Curated 4-Grid Featured Services State (Full CRUD)
+    const [featuredCards, setFeaturedCards] = useState(FEATURED_SERVICE_CARDS || []);
+    const [isFeaturedCardModalOpen, setIsFeaturedCardModalOpen] = useState(false);
+    const [editingFeaturedCard, setEditingFeaturedCard] = useState(null);
+    const [featuredCardForm, setFeaturedCardForm] = useState({ id: "", title: "" });
+
+    const [isFeaturedItemModalOpen, setIsFeaturedItemModalOpen] = useState(false);
+    const [editingFeaturedItem, setEditingFeaturedItem] = useState(null);
+    const [featuredItemTargetCardId, setFeaturedItemTargetCardId] = useState(null);
+    const [featuredItemForm, setFeaturedItemForm] = useState({
+        id: "",
+        title: "",
+        sub: "",
+        image: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80"
+    });
+
     // Load categories, special ads, user listings, and date on mount
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -428,6 +472,21 @@ export default function AdminDashboard({ onLogout }) {
             };
             loadUserListings();
 
+            const loadFeaturedCards = () => {
+                const savedCards = localStorage.getItem("sn_featured_service_cards");
+                if (savedCards) {
+                    try {
+                        const parsedCards = JSON.parse(savedCards);
+                        if (Array.isArray(parsedCards) && parsedCards.length > 0) {
+                            setFeaturedCards(parsedCards);
+                        }
+                    } catch (e) {
+                        console.error("Failed to parse saved featured cards:", e);
+                    }
+                }
+            };
+            loadFeaturedCards();
+
             const handleStorageChange = (e) => {
                 if (!e.key || e.key === "sn_user_listings") {
                     loadUserListings();
@@ -435,10 +494,14 @@ export default function AdminDashboard({ onLogout }) {
                 if (!e.key || e.key === "sn_special_ads") {
                     loadAds();
                 }
+                if (!e.key || e.key === "sn_featured_service_cards") {
+                    loadFeaturedCards();
+                }
             };
 
             window.addEventListener("storage", handleStorageChange);
             window.addEventListener("sn_listings_updated", loadUserListings);
+            window.addEventListener("sn_featured_cards_updated", loadFeaturedCards);
             window.addEventListener("sn_ads_updated", () => {
                 loadAds();
                 loadUserListings();
@@ -447,6 +510,7 @@ export default function AdminDashboard({ onLogout }) {
             return () => {
                 window.removeEventListener("storage", handleStorageChange);
                 window.removeEventListener("sn_listings_updated", loadUserListings);
+                window.removeEventListener("sn_featured_cards_updated", loadFeaturedCards);
                 window.removeEventListener("sn_ads_updated", loadUserListings);
             };
         }
@@ -457,6 +521,16 @@ export default function AdminDashboard({ onLogout }) {
         setCategories(newCategories);
         if (typeof window !== "undefined") {
             localStorage.setItem("sn_business_categories", JSON.stringify(newCategories));
+        }
+    };
+
+    // Save featured cards to localStorage and trigger sync
+    const saveFeaturedCards = (newCards) => {
+        setFeaturedCards(newCards);
+        if (typeof window !== "undefined") {
+            localStorage.setItem("sn_featured_service_cards", JSON.stringify(newCards));
+            window.dispatchEvent(new Event("storage"));
+            window.dispatchEvent(new Event("sn_featured_cards_updated"));
         }
     };
 
@@ -788,6 +862,134 @@ export default function AdminDashboard({ onLogout }) {
         }
     };
 
+    // --- Curated 4-Grid Featured Services Operations ---
+    const handleOpenAddFeaturedCard = () => {
+        setEditingFeaturedCard(null);
+        setFeaturedCardForm({ id: "", title: "" });
+        setIsFeaturedCardModalOpen(true);
+    };
+
+    const handleOpenEditFeaturedCard = (card) => {
+        setEditingFeaturedCard(card);
+        setFeaturedCardForm({ id: card.id, title: card.title });
+        setIsFeaturedCardModalOpen(true);
+    };
+
+    const handleSaveFeaturedCard = (e) => {
+        e.preventDefault();
+        if (!featuredCardForm.title.trim()) return;
+
+        if (editingFeaturedCard) {
+            const updated = featuredCards.map((c) =>
+                c.id === editingFeaturedCard.id ? { ...c, title: featuredCardForm.title.trim() } : c
+            );
+            saveFeaturedCards(updated);
+            showToast(`कार्ड "${featuredCardForm.title}" अपडेट हो गया!`);
+        } else {
+            const newCard = {
+                id: `card-${Date.now()}`,
+                title: featuredCardForm.title.trim(),
+                items: []
+            };
+            saveFeaturedCards([...featuredCards, newCard]);
+            showToast(`नया कार्ड "${featuredCardForm.title}" सफलतापूर्वक जोड़ा गया!`);
+        }
+        setIsFeaturedCardModalOpen(false);
+    };
+
+    const handleDeleteFeaturedCard = (cardId, cardTitle) => {
+        if (window.confirm(`क्या आप सचमुच कार्ड "${cardTitle}" और इसके सभी 3 सर्विस आइटम्स हटाना चाहते हैं?`)) {
+            const updated = featuredCards.filter((c) => c.id !== cardId);
+            saveFeaturedCards(updated);
+            showToast(`कार्ड "${cardTitle}" हटा दिया गया।`);
+        }
+    };
+
+    const handleOpenAddFeaturedItem = (cardId) => {
+        setFeaturedItemTargetCardId(cardId);
+        setEditingFeaturedItem(null);
+        setFeaturedItemForm({
+            id: "",
+            title: "",
+            sub: "",
+            image: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80"
+        });
+        setIsFeaturedItemModalOpen(true);
+    };
+
+    const handleOpenEditFeaturedItem = (cardId, item) => {
+        setFeaturedItemTargetCardId(cardId);
+        setEditingFeaturedItem(item);
+        setFeaturedItemForm({
+            id: item.id,
+            title: item.title,
+            sub: item.sub || "",
+            image: item.image || ""
+        });
+        setIsFeaturedItemModalOpen(true);
+    };
+
+    const handleSaveFeaturedItem = (e) => {
+        e.preventDefault();
+        if (!featuredItemForm.title.trim() || !featuredItemTargetCardId) return;
+
+        const updated = featuredCards.map((c) => {
+            if (c.id === featuredItemTargetCardId) {
+                if (editingFeaturedItem) {
+                    return {
+                        ...c,
+                        items: (c.items || []).map((it) =>
+                            it.id === editingFeaturedItem.id
+                                ? {
+                                      ...it,
+                                      title: featuredItemForm.title.trim(),
+                                      sub: featuredItemForm.sub.trim(),
+                                      image: featuredItemForm.image.trim() || "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80"
+                                  }
+                                : it
+                        )
+                    };
+                } else {
+                    const newItem = {
+                        id: `item-${Date.now()}`,
+                        title: featuredItemForm.title.trim(),
+                        sub: featuredItemForm.sub.trim(),
+                        image: featuredItemForm.image.trim() || "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80"
+                    };
+                    return { ...c, items: [...(c.items || []), newItem] };
+                }
+            }
+            return c;
+        });
+
+        saveFeaturedCards(updated);
+        showToast(
+            editingFeaturedItem
+                ? `सर्विस आइटम "${featuredItemForm.title}" अपडेट हो गया!`
+                : `नई सर्विस "${featuredItemForm.title}" सफलतापूर्वक जुड़ गई!`
+        );
+        setIsFeaturedItemModalOpen(false);
+    };
+
+    const handleDeleteFeaturedItem = (cardId, itemId, itemTitle) => {
+        if (window.confirm(`क्या आप सर्विस "${itemTitle}" को हटाना चाहते हैं?`)) {
+            const updated = featuredCards.map((c) => {
+                if (c.id === cardId) {
+                    return { ...c, items: (c.items || []).filter((it) => it.id !== itemId) };
+                }
+                return c;
+            });
+            saveFeaturedCards(updated);
+            showToast(`सर्विस "${itemTitle}" हटा दी गई।`);
+        }
+    };
+
+    const handleResetFeaturedCards = () => {
+        if (window.confirm("क्या आप सचमुच 4-ग्रिड सर्विस शोकेस को ओरिजिनल डिफ़ॉल्ट पर रीसेट करना चाहते हैं?")) {
+            saveFeaturedCards(FEATURED_SERVICE_CARDS);
+            showToast("4-ग्रिड शोकेस ओरिजिनल डिफ़ॉल्ट पर रीसेट हो गया!");
+        }
+    };
 
     const handleLogout = () => {
         if (typeof window !== "undefined") {
@@ -800,6 +1002,21 @@ export default function AdminDashboard({ onLogout }) {
     const pendingListingsCount = userListings.filter((l) => l.status === "pending" || !l.status).length;
     const activeListingsCount = userListings.filter((l) => l.status === "active" || l.status === "approved").length;
     const rejectedListingsCount = userListings.filter((l) => l.status === "rejected").length;
+
+    // Curated 4-Grid Featured Services KPIs & Search Filter
+    const totalFeaturedItems = (featuredCards || []).reduce((acc, c) => acc + (c.items ? c.items.length : 0), 0);
+
+    const filteredFeaturedCards = (featuredCards || []).filter((card) => {
+        const q = searchQuery.toLowerCase().trim();
+        if (!q) return true;
+        const matchesCard = card.title && card.title.toLowerCase().includes(q);
+        const matchesItem = card.items?.some(
+            (it) =>
+                (it.title && it.title.toLowerCase().includes(q)) ||
+                (it.sub && it.sub.toLowerCase().includes(q))
+        );
+        return matchesCard || matchesItem;
+    });
 
     // Filter categories based on search
     const filteredCategories = categories.filter((group) => {
@@ -1007,6 +1224,27 @@ export default function AdminDashboard({ onLogout }) {
                                 </div>
                             </button>
 
+                            {/* Curated 4-Grid Showcases (4-ग्रिड शोकेस) */}
+                            <button
+                                onClick={() => { setActiveTab("featured-services"); setSearchQuery(""); setSidebarOpen(false); }}
+                                className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-black transition-all cursor-pointer ${
+                                    activeTab === "featured-services"
+                                        ? "bg-[#fff1f4] text-[#e11d48] shadow-xs border border-rose-100/80"
+                                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                                }`}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <GridCardsIcon className={`w-4 h-4 ${activeTab === "featured-services" ? "text-rose-600" : "text-slate-400"}`} />
+                                    <div className="text-left">
+                                        <div>Curated Showcase</div>
+                                        <div className="text-[10px] text-slate-400 font-semibold">(4-ग्रिड शोकेस)</div>
+                                    </div>
+                                </div>
+                                <span className="bg-rose-50 text-rose-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-rose-200/60 shadow-2xs">
+                                    {totalFeaturedItems}
+                                </span>
+                            </button>
+
                             {/* Live Website External Link */}
                             <a
                                 href="/Home"
@@ -1123,8 +1361,8 @@ export default function AdminDashboard({ onLogout }) {
                                 </div>
                             </div>
 
-                            {/* 4 Soft Pastel Metric Cards */}
-                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                            {/* 5 Soft Pastel Metric Cards */}
+                            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
                                 {/* Card 1: Emerald Tint - User Business Listings */}
                                 <div
                                     onClick={() => { setActiveTab("listings"); setSearchQuery(""); }}
@@ -1201,6 +1439,24 @@ export default function AdminDashboard({ onLogout }) {
                                         </div>
                                     </div>
                                 </div>
+
+                                {/* Card 5: Purple/Violet Tint - Curated Showcases */}
+                                <div
+                                    onClick={() => { setActiveTab("featured-services"); setSearchQuery(""); }}
+                                    className="bg-[#f5f3ff] hover:bg-[#ede9fe] rounded-3xl p-5 border border-purple-100 shadow-2xs transition-all cursor-pointer flex flex-col justify-between group col-span-2 sm:col-span-1"
+                                >
+                                    <div className="w-10 h-10 rounded-2xl bg-white text-purple-600 flex items-center justify-center shadow-2xs mb-3 group-hover:scale-105 transition-transform">
+                                        <GridCardsIcon className="w-5 h-5 text-purple-600" />
+                                    </div>
+                                    <div>
+                                        <div className="text-3xl font-black text-slate-900">
+                                            {featuredCards.length}
+                                        </div>
+                                        <div className="text-xs font-bold text-purple-600 mt-1">
+                                            Curated Showcase ({totalFeaturedItems})
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                             {/* Platform Growth Trends Wave Chart (Matching Screenshot) */}
                             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-4">
@@ -1266,8 +1522,8 @@ export default function AdminDashboard({ onLogout }) {
                                 </div>
                             </div>
 
-                            {/* 3 Quick Action Management Cards */}
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            {/* 4 Quick Action Management Cards */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                 {/* Action Card 1: Business Listings */}
                                 <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4 hover:border-emerald-200 transition-all">
                                     <div className="flex items-start gap-4">
@@ -1360,6 +1616,40 @@ export default function AdminDashboard({ onLogout }) {
                                             className="px-4 py-2 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white rounded-xl text-xs font-black shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
                                         >
                                             <span>Open Special Ads Manager</span>
+                                            <span>→</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Action Card 4: Curated Showcase Services */}
+                                <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4 hover:border-purple-200 transition-all">
+                                    <div className="flex items-start gap-4">
+                                        <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 shadow-2xs">
+                                            <GridCardsIcon className="w-6 h-6 text-purple-600" />
+                                        </div>
+                                        <div>
+                                            <div className="flex items-center gap-2">
+                                                <h4 className="text-base font-black text-slate-900">
+                                                    Curated Showcase
+                                                </h4>
+                                                <span className="bg-purple-100 text-purple-700 text-[10px] font-black px-2 py-0.5 rounded-full">
+                                                    4-ग्रिड शोकेस
+                                                </span>
+                                            </div>
+                                            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                                                होमपेज पर स्पेशल विज्ञापन के ऊपर दिखने वाले 4 कार्ड्स (Wedding, Beauty, Repairs, Daily Needs) का पूरा नियंत्रण करें।
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="pt-2 flex items-center justify-between border-t border-slate-100">
+                                        <span className="text-xs font-bold text-slate-400">
+                                            {featuredCards.length} Cards ({totalFeaturedItems} Items)
+                                        </span>
+                                        <button
+                                            onClick={() => { setActiveTab("featured-services"); setSearchQuery(""); }}
+                                            className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                                        >
+                                            <span>Open Showcase Manager</span>
                                             <span>→</span>
                                         </button>
                                     </div>
@@ -2199,6 +2489,269 @@ export default function AdminDashboard({ onLogout }) {
                         )}
                     </div>
                 )}
+
+                {/* VIEW: CURATED 4-GRID SHOWCASE SERVICES MANAGER */}
+                {activeTab === "featured-services" && (
+                    <div className="space-y-6">
+                        {/* Dashboard Header Bar */}
+                        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+                                        Curated Showcase Services Manager
+                                    </h1>
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-purple-50 text-purple-800 border border-purple-300/60 shadow-2xs">
+                                        4-ग्रिड सर्विस शोकेस
+                                    </span>
+                                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-md">
+                                        Live Sync
+                                    </span>
+                                </div>
+                                <p className="text-xs text-slate-500 mt-1">
+                                    होमपेज पर &quot;Special Advertisement&quot; के ठीक ऊपर दिखने वाले सर्विस कार्ड्स (Wedding, Beauty, Repairs, Daily Needs) के कार्ड नाम, इमेज और सर्विस आइटम्स का पूरा प्रबंधन करें।
+                                </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    onClick={handleResetFeaturedCards}
+                                    className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer transition-all flex items-center gap-1.5"
+                                    title="डिफ़ॉल्ट 4 कार्ड्स व 12 सर्विसेज रिस्टोर करें"
+                                >
+                                    <span>↺</span>
+                                    <span>Reset Defaults</span>
+                                </button>
+                                <button
+                                    onClick={handleOpenAddFeaturedCard}
+                                    className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm flex items-center gap-2 active:scale-95 transition-all cursor-pointer"
+                                >
+                                    <span className="text-base leading-none font-black">+</span>
+                                    <span>Add New Card (+ नया कार्ड जोड़ें)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* KPI Metrics */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                            <div className="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    Total Service Cards
+                                </div>
+                                <div className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+                                    {featuredCards.length}
+                                </div>
+                                <div className="text-[10px] text-emerald-600 font-bold mt-1">
+                                    ● Displayed in 2×2 Grid
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    Total Service Items
+                                </div>
+                                <div className="text-2xl sm:text-3xl font-black text-purple-600 mt-1">
+                                    {totalFeaturedItems}
+                                </div>
+                                <div className="text-[10px] text-purple-500 font-bold mt-1">
+                                    ● Photos with Instant Enquiries
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    Homepage Position
+                                </div>
+                                <div className="text-sm font-black text-slate-800 mt-2">
+                                    Section 3.5
+                                </div>
+                                <div className="text-[10px] text-slate-400 font-bold mt-1">
+                                    Above Special Ads
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    Live Status
+                                </div>
+                                <div className="text-sm font-black text-emerald-600 mt-2 flex items-center gap-1.5">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span>Instant Auto-Sync</span>
+                                </div>
+                                <div className="text-[10px] text-slate-400 font-bold mt-1">
+                                    Updates Without Reload
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Search Bar for Curated Showcases */}
+                        <div className="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-2xs flex items-center gap-3">
+                            <SearchIcon className="w-4 h-4 text-slate-400 shrink-0 ml-1" />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search by card title or service item (e.g. Banquet, AC Service, Salon)..."
+                                className="w-full text-xs font-medium text-slate-800 placeholder-slate-400 outline-none"
+                            />
+                            {searchQuery && (
+                                <button
+                                    onClick={() => setSearchQuery("")}
+                                    className="text-xs font-bold text-slate-400 hover:text-slate-600 cursor-pointer"
+                                >
+                                    Clear
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Grid of Cards */}
+                        {filteredFeaturedCards.length === 0 ? (
+                            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-2xs space-y-3">
+                                <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl font-black">
+                                    ✕
+                                </div>
+                                <h4 className="text-base font-black text-slate-800">
+                                    कोई सर्विस कार्ड नहीं मिला (No Cards Found)
+                                </h4>
+                                <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                                    आपके सर्च के अनुसार कोई कार्ड नहीं मिला। सर्च बदलें या नया कार्ड जोड़ें।
+                                </p>
+                                <button
+                                    onClick={handleOpenAddFeaturedCard}
+                                    className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-black shadow-xs cursor-pointer"
+                                >
+                                    + नया सर्विस कार्ड बनाएं
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                                {filteredFeaturedCards.map((card) => (
+                                    <div
+                                        key={card.id}
+                                        className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group"
+                                    >
+                                        {/* Card Top Bar */}
+                                        <div>
+                                            <div className="flex items-center justify-between pb-3 border-b border-slate-100 gap-2 flex-wrap">
+                                                <div className="flex items-center gap-2.5">
+                                                    <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shadow-2xs">
+                                                        <GridCardsIcon className="w-4 h-4 text-purple-600" />
+                                                    </div>
+                                                    <div>
+                                                        <h3 className="text-base font-black text-slate-900 tracking-tight">
+                                                            {card.title}
+                                                        </h3>
+                                                        <span className="text-[10px] text-slate-400 font-bold">
+                                                            {(card.items || []).length} Services Displayed
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex items-center gap-1.5">
+                                                    <button
+                                                        onClick={() => handleOpenAddFeaturedItem(card.id)}
+                                                        className="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                                                        title="Add Service Item"
+                                                    >
+                                                        <span>+ Item</span>
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleOpenEditFeaturedCard(card)}
+                                                        className="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 text-xs font-bold cursor-pointer transition-colors"
+                                                        title="Edit Card Title"
+                                                    >
+                                                        <PencilIcon className="w-3.5 h-3.5" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDeleteFeaturedCard(card.id, card.title)}
+                                                        className="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-600 text-xs font-bold cursor-pointer transition-colors"
+                                                        title="Delete Card"
+                                                    >
+                                                        <TrashIcon className="w-3.5 h-3.5" />
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {/* Items in this Card (Screenshot exact 3-column layout) */}
+                                            {(card.items || []).length === 0 ? (
+                                                <div className="py-8 text-center text-slate-400 space-y-2">
+                                                    <p className="text-xs font-medium">इस कार्ड में अभी कोई सर्विस आइटम नहीं है।</p>
+                                                    <button
+                                                        onClick={() => handleOpenAddFeaturedItem(card.id)}
+                                                        className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+                                                    >
+                                                        + पहली सर्विस जोड़ें
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5 mt-4">
+                                                    {(card.items || []).map((item) => (
+                                                        <div
+                                                            key={item.id}
+                                                            className="group/item flex flex-col items-center bg-slate-50/80 hover:bg-slate-50 p-2 rounded-2xl border border-slate-100 hover:border-slate-200 transition-all relative"
+                                                        >
+                                                            {/* Image Thumbnail */}
+                                                            <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-200 border border-slate-200/80 shadow-2xs">
+                                                                <img
+                                                                    src={item.image}
+                                                                    alt={item.title}
+                                                                    className="w-full h-full object-cover group-hover/item:scale-105 transition-transform duration-200"
+                                                                />
+                                                                {/* Quick Action Overlay Buttons */}
+                                                                <div className="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover/item:opacity-100 transition-opacity bg-black/60 backdrop-blur-xs p-1 rounded-lg">
+                                                                    <button
+                                                                        onClick={() => handleOpenEditFeaturedItem(card.id, item)}
+                                                                        className="text-white hover:text-blue-300 p-0.5 cursor-pointer"
+                                                                        title="Edit"
+                                                                    >
+                                                                        <PencilIcon className="w-3 h-3" />
+                                                                    </button>
+                                                                    <button
+                                                                        onClick={() => handleDeleteFeaturedItem(card.id, item.id, item.title)}
+                                                                        className="text-white hover:text-rose-300 p-0.5 cursor-pointer"
+                                                                        title="Delete"
+                                                                    >
+                                                                        <TrashIcon className="w-3 h-3" />
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Title & Sub */}
+                                                            <span className="mt-2 text-center text-xs font-bold text-slate-800 line-clamp-1 w-full px-1">
+                                                                {item.title}
+                                                            </span>
+                                                            {item.sub && (
+                                                                <span className="text-[10px] text-slate-500 line-clamp-1 w-full text-center px-1">
+                                                                    {item.sub}
+                                                                </span>
+                                                            )}
+
+                                                            {/* Edit/Delete Small footer on mobile */}
+                                                            <div className="flex items-center justify-center gap-2 mt-2 pt-1 border-t border-slate-200/60 w-full lg:hidden">
+                                                                <button
+                                                                    onClick={() => handleOpenEditFeaturedItem(card.id, item)}
+                                                                    className="text-[10px] font-bold text-blue-600 hover:underline"
+                                                                >
+                                                                    Edit
+                                                                </button>
+                                                                <span className="text-slate-300">•</span>
+                                                                <button
+                                                                    onClick={() => handleDeleteFeaturedItem(card.id, item.id, item.title)}
+                                                                    className="text-[10px] font-bold text-rose-600 hover:underline"
+                                                                >
+                                                                    Del
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
                 </main>
             </div>
 
@@ -2862,6 +3415,193 @@ export default function AdminDashboard({ onLogout }) {
                                     className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black shadow-md cursor-pointer active:scale-95 transition-all"
                                 >
                                     {editingListing ? "Save Changes (अपडेट करें)" : "+ Add Listing (लिस्टिंग जोड़ें)"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal 5: Create or Edit Curated Featured Card */}
+            {isFeaturedCardModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+                    <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl relative animate-in fade-in zoom-in duration-150">
+                        <button
+                            onClick={() => setIsFeaturedCardModalOpen(false)}
+                            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center cursor-pointer"
+                        >
+                            <CloseXIcon className="w-3.5 h-3.5" />
+                        </button>
+
+                        <div className="mb-5">
+                            <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-600 bg-purple-50 px-2.5 py-0.5 rounded-md">
+                                {editingFeaturedCard ? "Edit Service Card" : "New Service Card"}
+                            </span>
+                            <h3 className="text-lg font-black text-slate-900 mt-1">
+                                {editingFeaturedCard ? "सर्विस कार्ड नाम एडिट करें" : "नया सर्विस कार्ड जोड़ें"}
+                            </h3>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                                जैसे: Wedding Requisites, Beauty &amp; Spa, Repairs &amp; Services, Daily Needs
+                            </p>
+                        </div>
+
+                        <form onSubmit={handleSaveFeaturedCard} className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Card Title (कार्ड का शीर्षक) *
+                                </label>
+                                <input
+                                    type="text"
+                                    value={featuredCardForm.title}
+                                    onChange={(e) => setFeaturedCardForm({ ...featuredCardForm, title: e.target.value })}
+                                    placeholder="e.g. Wedding Requisites / Health & Care"
+                                    required
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:border-purple-600 focus:ring-2 focus:ring-purple-100 outline-none"
+                                />
+                            </div>
+
+                            <div className="pt-2 flex items-center justify-end gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsFeaturedCardModalOpen(false)}
+                                    className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs cursor-pointer active:scale-95 transition-all"
+                                >
+                                    {editingFeaturedCard ? "Update Card" : "Save Card"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal 6: Create or Edit Curated Featured Item */}
+            {isFeaturedItemModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+                    <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-lg w-full shadow-2xl relative animate-in fade-in zoom-in duration-150 max-h-[92vh] overflow-y-auto">
+                        <button
+                            onClick={() => setIsFeaturedItemModalOpen(false)}
+                            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center cursor-pointer"
+                        >
+                            <CloseXIcon className="w-3.5 h-3.5" />
+                        </button>
+
+                        <div className="mb-5">
+                            <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-600 bg-purple-50 px-2.5 py-0.5 rounded-md">
+                                {editingFeaturedItem ? "Edit Service Item" : "New Service Item"}
+                            </span>
+                            <h3 className="text-lg font-black text-slate-900 mt-1">
+                                {editingFeaturedItem ? "सर्विस आइटम संपादित करें" : "नया सर्विस आइटम जोड़ें"}
+                            </h3>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                                फोटो, मुख्य शीर्षक व हिंदी विवरण जोड़ें जो होमपेज कार्ड में दिखेगा।
+                            </p>
+                        </div>
+
+                        <form onSubmit={handleSaveFeaturedItem} className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Service Title (सर्विस नाम) *
+                                </label>
+                                <input
+                                    type="text"
+                                    value={featuredItemForm.title}
+                                    onChange={(e) => setFeaturedItemForm({ ...featuredItemForm, title: e.target.value })}
+                                    placeholder="उदा: Banquet Halls, AC Service, Salons"
+                                    required
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:border-purple-600 focus:ring-2 focus:ring-purple-100 outline-none"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Hindi Subtitle / Description (हिंदी विवरण)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={featuredItemForm.sub}
+                                    onChange={(e) => setFeaturedItemForm({ ...featuredItemForm, sub: e.target.value })}
+                                    placeholder="उदा: मैरिज हॉल व बैंक्वेट, एसी रिपेयर व गैस"
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:border-purple-600 focus:ring-2 focus:ring-purple-100 outline-none"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Image URL (फोटो वेब लिंक) *
+                                </label>
+                                <input
+                                    type="text"
+                                    value={featuredItemForm.image}
+                                    onChange={(e) => setFeaturedItemForm({ ...featuredItemForm, image: e.target.value })}
+                                    placeholder="https://images.unsplash.com/..."
+                                    required
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-900 focus:border-purple-600 focus:ring-2 focus:ring-purple-100 outline-none"
+                                />
+                            </div>
+
+                            {/* Live Image Preview */}
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Image Preview (फोटो प्रीव्यू)
+                                </label>
+                                <div className="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center relative">
+                                    {featuredItemForm.image ? (
+                                        <img
+                                            src={featuredItemForm.image}
+                                            alt="Preview"
+                                            className="w-full h-full object-cover"
+                                            onError={(e) => {
+                                                e.currentTarget.style.display = "none";
+                                            }}
+                                        />
+                                    ) : (
+                                        <div className="text-xs text-slate-400 font-medium">कोई फोटो यूआरएल नहीं</div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Quick Sample Image Presets */}
+                            <div>
+                                <label className="block text-[11px] font-bold text-slate-500 mb-1.5">
+                                    Quick Sample Photos (1-क्लिक में फोटो चुनें):
+                                </label>
+                                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto no-scrollbar p-1 bg-slate-50 rounded-xl border border-slate-100">
+                                    {SAMPLE_IMAGE_PRESETS.map((preset) => (
+                                        <button
+                                            key={preset.label}
+                                            type="button"
+                                            onClick={() => setFeaturedItemForm({ ...featuredItemForm, image: preset.url })}
+                                            className={`text-[10px] font-extrabold px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
+                                                featuredItemForm.image === preset.url
+                                                    ? "bg-purple-600 text-white border-purple-600 shadow-2xs"
+                                                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                                            }`}
+                                        >
+                                            {preset.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsFeaturedItemModalOpen(false)}
+                                    className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs cursor-pointer active:scale-95 transition-all"
+                                >
+                                    {editingFeaturedItem ? "Update Item" : "Save Item"}
                                 </button>
                             </div>
                         </form>
