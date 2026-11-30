@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Footer from "../Footer/page";
+import { DEFAULT_CATEGORIES } from "../Admin Pannel/AdminDashbord";
 
 // --- Vector Icons ---
 function DashboardIcon({ className = "w-4 h-4" }) {
@@ -166,14 +167,20 @@ export default function UserDashboardPage() {
     const [userMenuOpen, setUserMenuOpen] = useState(false);
     const [formSubmitted, setFormSubmitted] = useState(false);
 
-    // Business Registration Form State (Exact from Screenshot)
+    // Business Registration Form State (with Category & Photos)
+    const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
+    const [selectedMainCatId, setSelectedMainCatId] = useState("");
+    const [selectedSubCatId, setSelectedSubCatId] = useState("");
     const [newTitle, setNewTitle] = useState("");
     const [newCategory, setNewCategory] = useState("");
     const [ownerName, setOwnerName] = useState("");
     const [whatsappNumber, setWhatsappNumber] = useState("");
     const [newAddress, setNewAddress] = useState("");
     const [newWebsite, setNewWebsite] = useState("");
+    const [services, setServices] = useState("");
     const [businessDescription, setBusinessDescription] = useState("");
+    const [logo, setLogo] = useState("");
+    const [photos, setPhotos] = useState([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Profile Edit State
@@ -221,9 +228,23 @@ export default function UserDashboardPage() {
             };
             loadListings();
 
+            const savedCats = localStorage.getItem("sn_business_categories");
+            if (savedCats) {
+                try {
+                    const parsed = JSON.parse(savedCats);
+                    if (Array.isArray(parsed) && parsed.length > 0) setCategories(parsed);
+                } catch (e) {}
+            }
+
             const handleStorageChange = (e) => {
                 if (!e.key || e.key === "sn_user_listings") {
                     loadListings();
+                }
+                if (!e.key || e.key === "sn_business_categories") {
+                    const cats = localStorage.getItem("sn_business_categories");
+                    if (cats) {
+                        try { setCategories(JSON.parse(cats)); } catch (err) {}
+                    }
                 }
             };
             window.addEventListener("storage", handleStorageChange);
@@ -234,6 +255,33 @@ export default function UserDashboardPage() {
             };
         }
     }, []);
+
+    const selectedGroup = categories.find((c) => c.id === selectedMainCatId);
+    const subCategories = selectedGroup?.items || [];
+
+    const handleLogoUpload = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => setLogo(reader.result);
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handlePhotosUpload = (e) => {
+        const files = Array.from(e.target.files || []);
+        files.slice(0, 4 - photos.length).forEach((file) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPhotos((prev) => (prev.length < 4 ? [...prev, reader.result] : prev));
+            };
+            reader.readAsDataURL(file);
+        });
+    };
+
+    const handleRemovePhoto = (index) => {
+        setPhotos((prev) => prev.filter((_, i) => i !== index));
+    };
 
     const handleLogout = () => {
         if (typeof window !== "undefined") {
@@ -248,16 +296,30 @@ export default function UserDashboardPage() {
 
         setIsSubmitting(true);
         setTimeout(() => {
+            const subCatObj = subCategories.find((s) => s.id === selectedSubCatId);
+            const subCatTitle = subCatObj ? subCatObj.title : (newCategory || "General Business");
+
             const newItem = {
                 id: Date.now().toString(),
                 title: newTitle.trim(),
-                category: newCategory || "B2B Deals & Wholesale",
                 owner: ownerName.trim() || user?.name || "SN Business Vendor",
                 phone: whatsappNumber.trim() || user?.phone || "",
-                city: "Sant Kabir Nagar",
-                address: newAddress.trim() || "Sant Kabir Nagar",
+                city: "Gorakhpur",
+                address: newAddress.trim() || "Gorakhpur",
                 website: newWebsite.trim(),
+                category: subCatTitle,
+                mainCategory: selectedGroup ? selectedGroup.title : "GENERAL",
+                mainCategoryId: selectedMainCatId,
+                subCategory: subCatTitle,
+                subCategoryId: selectedSubCatId,
+                services: services.trim() || subCatTitle,
                 description: businessDescription.trim(),
+                logo: logo || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=200&q=80",
+                photos: photos.length > 0 ? photos : [
+                    "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80"
+                ],
                 status: "pending", // Newly submitted listing starts in pending verification
                 createdAt: new Date().toLocaleDateString("en-IN", {
                     day: "numeric",
@@ -1315,28 +1377,61 @@ export default function UserDashboardPage() {
                                                         />
                                                     </div>
 
-                                                    {/* Business Category */}
+                                                    {/* Main Category */}
                                                     <div>
                                                         <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                                                            Business Category <span className="text-[#b91c1c]">*</span>
+                                                            Main Category <span className="text-[#b91c1c]">*</span>
                                                         </label>
                                                         <div className="relative">
                                                             <select
-                                                                value={newCategory}
-                                                                onChange={(e) => setNewCategory(e.target.value)}
+                                                                value={selectedMainCatId}
+                                                                onChange={(e) => {
+                                                                    setSelectedMainCatId(e.target.value);
+                                                                    setSelectedSubCatId("");
+                                                                }}
                                                                 required
                                                                 className="w-full bg-slate-50/90 border border-slate-200 focus:bg-white focus:border-[#b91c1c] focus:ring-1 focus:ring-red-100 rounded-lg px-3 py-1.5 sm:py-2 text-xs sm:text-[13px] text-slate-900 transition-all focus:outline-none cursor-pointer appearance-none pr-8"
                                                             >
-                                                                <option value="" disabled>Select Category</option>
-                                                                <option value="Schools & Colleges">Schools &amp; Colleges</option>
-                                                                <option value="B2B Deals & Wholesale">B2B Deals &amp; Wholesale</option>
-                                                                <option value="Repairs & Services">Repairs &amp; Services</option>
-                                                                <option value="Advertising & Marketing">Advertising &amp; Marketing</option>
-                                                                <option value="Real Estate & Rent">Real Estate &amp; Rent</option>
-                                                                <option value="Doctors & Hospitals">Doctors &amp; Hospitals</option>
-                                                                <option value="Coaching & Tuition">Coaching &amp; Tuition</option>
-                                                                <option value="Restaurants & Food">Restaurants &amp; Food</option>
-                                                                <option value="Tours & Travels">Tours &amp; Travels</option>
+                                                                <option value="">Select Main Category</option>
+                                                                {categories.map((c) => (
+                                                                    <option key={c.id} value={c.id}>
+                                                                        {c.title}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                            <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+                                                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                                                                </svg>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Sub-Category (Dynamic) */}
+                                                    <div>
+                                                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                                            Sub-Category (शाखा) <span className="text-[#b91c1c]">*</span>
+                                                        </label>
+                                                        <div className="relative">
+                                                            <select
+                                                                value={selectedSubCatId}
+                                                                onChange={(e) => setSelectedSubCatId(e.target.value)}
+                                                                required
+                                                                disabled={!selectedMainCatId}
+                                                                className={`w-full border rounded-lg px-3 py-1.5 sm:py-2 text-xs sm:text-[13px] transition-all focus:outline-none cursor-pointer appearance-none pr-8 ${
+                                                                    !selectedMainCatId
+                                                                        ? "bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200"
+                                                                        : "bg-slate-50/90 border-slate-200 text-slate-900 focus:bg-white focus:border-[#b91c1c] focus:ring-1 focus:ring-red-100"
+                                                                }`}
+                                                            >
+                                                                <option value="">
+                                                                    {selectedMainCatId ? "Select Sub-Category" : "Select main category first"}
+                                                                </option>
+                                                                {subCategories.map((s) => (
+                                                                    <option key={s.id} value={s.id}>
+                                                                        {s.title}
+                                                                    </option>
+                                                                ))}
                                                             </select>
                                                             <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
                                                                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -1374,6 +1469,65 @@ export default function UserDashboardPage() {
                                                             placeholder="91XXXXXXXX"
                                                             className="w-full bg-slate-50/90 border border-slate-200 focus:bg-white focus:border-[#b91c1c] focus:ring-1 focus:ring-red-100 rounded-lg px-3 py-1.5 sm:py-2 text-xs sm:text-[13px] text-slate-900 transition-all focus:outline-none"
                                                         />
+                                                    </div>
+                                                </div>
+
+                                                {/* Services Offered */}
+                                                <div>
+                                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                                        Services Offered (सेवाएं क्या क्या हैं) <span className="text-[#b91c1c]">*</span>
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        required
+                                                        value={services}
+                                                        onChange={(e) => setServices(e.target.value)}
+                                                        placeholder="उदा: Foundation Course, Doubt Sessions, Library Facility"
+                                                        className="w-full bg-slate-50/90 border border-slate-200 focus:bg-white focus:border-[#b91c1c] focus:ring-1 focus:ring-red-100 rounded-lg px-3 py-1.5 sm:py-2 text-xs sm:text-[13px] text-slate-900 transition-all focus:outline-none"
+                                                    />
+                                                </div>
+
+                                                {/* Company Logo & 3-4 Photos */}
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                                    <div>
+                                                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                                            Company Logo (लोगो)
+                                                        </label>
+                                                        <div className="flex items-center gap-2">
+                                                            <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                                                                {logo ? <img src={logo} alt="Logo" className="w-full h-full object-cover" /> : <span className="text-[9px] text-slate-400">Logo</span>}
+                                                            </div>
+                                                            <input
+                                                                type="file"
+                                                                accept="image/*"
+                                                                onChange={handleLogoUpload}
+                                                                className="text-[10px] text-slate-500 file:py-1 file:px-2 file:rounded-md file:border-0 file:bg-red-50 file:text-red-700 file:font-bold cursor-pointer w-full"
+                                                            />
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                                            3-4 Photos ({photos.length}/4 फ़ोटो) <span className="text-[#b91c1c]">*</span>
+                                                        </label>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            multiple
+                                                            disabled={photos.length >= 4}
+                                                            onChange={handlePhotosUpload}
+                                                            className="text-[10px] text-slate-500 file:py-1 file:px-2 file:rounded-md file:border-0 file:bg-red-50 file:text-red-700 file:font-bold cursor-pointer w-full disabled:opacity-50"
+                                                        />
+                                                        {photos.length > 0 && (
+                                                            <div className="flex gap-1.5 mt-1.5">
+                                                                {photos.map((p, idx) => (
+                                                                    <div key={idx} className="relative w-8 h-8 rounded-md overflow-hidden border border-slate-200">
+                                                                        <img src={p} alt="" className="w-full h-full object-cover" />
+                                                                        <button type="button" onClick={() => handleRemovePhoto(idx)} className="absolute inset-0 bg-black/50 text-white text-[8px] flex items-center justify-center font-bold">✕</button>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </div>
 

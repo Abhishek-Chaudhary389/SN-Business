@@ -985,6 +985,125 @@ export const FEATURED_SERVICE_CARDS = [
     },
 ];
 
+export const DEFAULT_APPROVED_BUSINESSES = [
+    {
+        id: "biz-apex-coaching",
+        title: "Apex Coaching Classes & Academy",
+        owner: "Er. Ramesh Verma",
+        logo: "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&w=300&q=80",
+        photos: [
+            "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80"
+        ],
+        phone: "9876543210",
+        email: "apexclasses@gmail.com",
+        city: "Gorakhpur",
+        address: "Near Railway Station Road, Gorakhpur",
+        category: "Coaching Classes",
+        mainCategory: "EDUCATIONAL HUB",
+        mainCategoryId: "educational-hub",
+        subCategory: "Coaching Classes",
+        subCategoryId: "coaching-classes",
+        services: "IIT-JEE, NEET, 9th-12th Foundation, Crash Course, Test Series, Digital Smart Classrooms",
+        description: "गोरखपुर का नंबर-1 कोचिंग संस्थान। आईआईटी-जेईई और नीट की विशेष तैयारी। सर्वश्रेष्ठ शिक्षक टीम व नियमित टेस्ट सीरीज।",
+        status: "active",
+        createdAt: "30 Nov 2026"
+    },
+    {
+        id: "biz-target-ias",
+        title: "Target IAS & PCS Academy",
+        owner: "Dr. Alok Kumar",
+        logo: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=300&q=80",
+        photos: [
+            "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=800&q=80"
+        ],
+        phone: "9838123456",
+        email: "targetias@academy.in",
+        city: "Gorakhpur",
+        address: "Civil Lines, Near University, Gorakhpur",
+        category: "IAS & PCS Academy",
+        mainCategory: "EDUCATIONAL HUB",
+        mainCategoryId: "educational-hub",
+        subCategory: "IAS & PCS Academy",
+        subCategoryId: "ias-pcs-academy",
+        services: "UPSC GS Foundation, UPPSC Pre + Mains, Daily Answer Writing, Mock Interview Sessions, Study Material",
+        description: "सिविल सेवा परीक्षाओं (IAS / PCS) की समग्र और गुणवत्तापूर्ण तैयारी। व्यक्तिगत मार्गदर्शन और आधुनिक लाइब्रेरी सुविधा।",
+        status: "active",
+        createdAt: "29 Nov 2026"
+    },
+    {
+        id: "biz-central-library",
+        title: "Central Self Study Library & Reading Room",
+        owner: "Praveen Yadav",
+        logo: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=300&q=80",
+        photos: [
+            "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=800&q=80"
+        ],
+        phone: "9898012345",
+        city: "Sant Kabir Nagar",
+        address: "Bank Chauraha, Khalilabad, Sant Kabir Nagar",
+        category: "Self Study",
+        mainCategory: "EDUCATIONAL HUB",
+        mainCategoryId: "educational-hub",
+        subCategory: "Self Study",
+        subCategoryId: "self-study",
+        services: "24x7 Fully AC Study Cabin, 5G Wi-Fi, Personal Locker, RO Water, English & Hindi Newspapers, Power Backup",
+        description: "शांत, स्वच्छ और अनुशासित वातानुकूलित सेल्फ स्टडी हॉल। प्रतियोगी परीक्षाओं की तैयारी के लिए सबसे पसंदीदा जगह।",
+        status: "active",
+        createdAt: "28 Nov 2026"
+    },
+    {
+        id: "biz-apex-cool-ac",
+        title: "Apex Cool Tech (AC Service & Repair)",
+        owner: "Mohd. Aslam",
+        logo: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=300&q=80",
+        photos: [
+            "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80"
+        ],
+        phone: "9450123789",
+        city: "Gorakhpur",
+        address: "Medical College Road, Gorakhpur",
+        category: "AC Service",
+        mainCategory: "REPAIR & HOME SERVICES",
+        mainCategoryId: "home-services",
+        subCategory: "AC Service",
+        subCategoryId: "ac-service",
+        services: "Split & Window AC Installation, Jet Foam Wash, Gas Refilling, PCB Repair, AMC Contracts",
+        description: "30 मिनट में त्वरित होम सर्विस। ओरिजिनल पार्ट्स और 90 दिन की वारंटी के साथ विश्वसनीय एसी रिपेयर।",
+        status: "active",
+        createdAt: "27 Nov 2026"
+    },
+    {
+        id: "biz-royal-grand-banquet",
+        title: "Royal Grand Banquet Hall & Marriage Lawn",
+        owner: "Vipin Pandey",
+        logo: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=300&q=80",
+        photos: [
+            "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=80"
+        ],
+        phone: "9839456780",
+        city: "Sant Kabir Nagar",
+        address: "Near Bypass Highway, Khalilabad",
+        category: "Banquet Halls",
+        mainCategory: "RENTAL PROPERTIES",
+        mainCategoryId: "rental-services",
+        subCategory: "Banquet Halls",
+        subCategoryId: "banquet-halls",
+        services: "1500+ Seating AC Banquet, Lush Green Lawn, Luxury Bridal Dressing Suite, Valet Parking, DJ Sound Setup",
+        description: "शाही विवाह, रिंग सेरेमनी, रिसेप्शन व भव्य आयोजनों के लिए खलीलाबाद का सबसे प्रतिष्ठित मैरिज हॉल व लॉन।",
+        status: "active",
+        createdAt: "26 Nov 2026"
+    }
+];
+
 export default function HomePage() {
     const [selectedCity, setSelectedCity] = useState("Gorakhpur");
     const [searchQuery, setSearchQuery] = useState("");
@@ -994,6 +1113,7 @@ export default function HomePage() {
     const [loggedInUser, setLoggedInUser] = useState(null);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [recentListings, setRecentListings] = useState(DEFAULT_RECENT_LISTINGS);
+    const [userListings, setUserListings] = useState(DEFAULT_APPROVED_BUSINESSES);
     const [selectedListing, setSelectedListing] = useState(null);
     const [featuredCards, setFeaturedCards] = useState(FEATURED_SERVICE_CARDS);
 
@@ -1041,6 +1161,7 @@ export default function HomePage() {
                     try {
                         const parsedUser = JSON.parse(savedUserListings);
                         if (Array.isArray(parsedUser) && parsedUser.length > 0) {
+                            setUserListings(parsedUser);
                             const customCards = parsedUser.map((item) => ({
                                 id: item.id || `custom-${Date.now()}`,
                                 type: "text",
@@ -1059,6 +1180,11 @@ export default function HomePage() {
                         console.error("Failed to parse sn_user_listings", e);
                     }
                 }
+                // Pre-seed default approved listings if empty
+                try {
+                    localStorage.setItem("sn_user_listings", JSON.stringify(DEFAULT_APPROVED_BUSINESSES));
+                } catch (e) {}
+                setUserListings(DEFAULT_APPROVED_BUSINESSES);
                 setRecentListings(baseListings);
             };
 
@@ -1300,6 +1426,14 @@ export default function HomePage() {
 
                     {/* Right Action Buttons */}
                     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <a
+                            href="/add-business"
+                            className="flex items-center gap-1 sm:gap-1.5 px-3 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-[11px] sm:text-xs shadow-xs transition-all cursor-pointer"
+                            title="Add Your Business For Free"
+                        >
+                            <span>+ Free Listing</span>
+                        </a>
+
                         <button
                             onClick={() => setActiveModal("browse")}
                             className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-blue-200 hover:border-blue-500 text-blue-600 hover:bg-blue-50 font-semibold text-xs transition-all cursor-pointer"
@@ -1845,7 +1979,7 @@ export default function HomePage() {
                                             <div
                                                 key={item.id}
                                                 onClick={() => {
-                                                    setSelectedCategory(item);
+                                                    setSelectedCategory({ ...item, groupTitle: group.title, groupId: group.id });
                                                     setActiveModal("category-detail");
                                                 }}
                                                 className="group flex flex-col items-center text-center cursor-pointer shrink-0 w-[72px] xs:w-[80px] sm:w-[92px] transition-all hover:-translate-y-0.5"
@@ -1907,6 +2041,8 @@ export default function HomePage() {
                                                     title: item.title,
                                                     sub: item.sub,
                                                     image: item.image,
+                                                    groupTitle: card.title,
+                                                    groupId: card.id,
                                                     iconType: "default",
                                                 });
                                                 setActiveModal("category-detail");
@@ -2237,16 +2373,14 @@ export default function HomePage() {
                                     <CompassIcon className="w-4 h-4 text-blue-600 shrink-0" />
                                     <span>Browse All Categories</span>
                                 </button>
-                                <button
-                                    onClick={() => {
-                                        setMobileMenuOpen(false);
-                                        setActiveModal("advertising-quote");
-                                    }}
-                                    className="w-full flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-left transition-colors cursor-pointer"
+                                <a
+                                    href="/add-business"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="w-full flex items-center gap-3 p-2.5 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 rounded-xl text-left transition-colors cursor-pointer"
                                 >
-                                    <MegaphoneIcon className="w-4 h-4 text-blue-600 shrink-0" />
-                                    <span>Advertise / Free Listing</span>
-                                </button>
+                                    <MegaphoneIcon className="w-4 h-4 text-emerald-600 shrink-0" />
+                                    <span>+ Add Business (Free Listing)</span>
+                                </a>
                                 <button
                                     onClick={() => {
                                         setMobileMenuOpen(false);
@@ -2314,7 +2448,7 @@ export default function HomePage() {
             {/* 6. MODALS */}
             {activeModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4">
-                    <div className={`bg-white rounded-3xl p-5 sm:p-7 ${(activeModal === "city-select" || activeModal === "account") ? "max-w-md" : "max-w-sm"} w-full shadow-2xl relative animate-in fade-in zoom-in duration-150 max-h-[90vh] overflow-y-auto`}>
+                    <div className={`bg-white rounded-3xl p-4 sm:p-6 ${activeModal === "category-detail" ? "max-w-2xl sm:max-w-3xl" : (activeModal === "city-select" || activeModal === "account") ? "max-w-md" : "max-w-sm"} w-full shadow-2xl relative animate-in fade-in zoom-in duration-150 max-h-[92vh] overflow-y-auto`}>
                         <button
                             onClick={() => setActiveModal(null)}
                             className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-xs font-bold cursor-pointer z-10"
@@ -2554,62 +2688,211 @@ export default function HomePage() {
                             </div>
                         )}
 
-                        {activeModal === "category-detail" && selectedCategory && (
-                            <div className="space-y-4">
-                                <div className="flex items-center gap-3">
-                                    <div className="shrink-0">
-                                        {selectedCategory.image ? (
-                                            <img
-                                                src={selectedCategory.image}
-                                                alt={selectedCategory.title}
-                                                className="w-14 h-14 rounded-2xl object-cover border border-slate-200 shadow-2xs"
-                                            />
-                                        ) : (
-                                            <CategoryIcon type={selectedCategory.iconType} />
-                                        )}
+                        {activeModal === "category-detail" && selectedCategory && (() => {
+                            const selId = (selectedCategory?.id || "").toLowerCase().trim();
+                            const selTitle = (selectedCategory?.title || "").toLowerCase().trim();
+                            const selGroup = (selectedCategory?.groupTitle || selectedCategory?.mainCategory || "").toLowerCase().trim();
+
+                            const matchedBusinesses = userListings.filter((b) => {
+                                const isApproved = b.status === "active" || b.status === "approved" || !b.status;
+                                if (!isApproved) return false;
+
+                                const bSubId = (b.subCategoryId || "").toLowerCase().trim();
+                                const bSubTitle = (b.subCategory || b.category || "").toLowerCase().trim();
+
+                                const matchesSubId = bSubId && selId && (bSubId === selId || bSubId.includes(selId) || selId.includes(bSubId));
+                                const matchesSubTitle = bSubTitle && selTitle && (bSubTitle === selTitle || bSubTitle.includes(selTitle) || selTitle.includes(bSubTitle));
+                                const matchesCategory = b.category && selTitle && (b.category.toLowerCase().includes(selTitle) || selTitle.includes(b.category.toLowerCase()));
+
+                                return matchesSubId || matchesSubTitle || matchesCategory;
+                            });
+
+                            return (
+                                <div className="space-y-4">
+                                    {/* Modal Header Bar */}
+                                    <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 pr-8">
+                                        <div className="flex items-center gap-3">
+                                            <div className="shrink-0">
+                                                {selectedCategory.image ? (
+                                                    <img
+                                                        src={selectedCategory.image}
+                                                        alt={selectedCategory.title}
+                                                        className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border border-slate-200 shadow-2xs"
+                                                    />
+                                                ) : (
+                                                    <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center">
+                                                        <CategoryIcon type={selectedCategory.iconType} />
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div>
+                                                {selectedCategory.groupTitle && (
+                                                    <span className="text-[10px] font-black uppercase text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full inline-block mb-1">
+                                                        {selectedCategory.groupTitle}
+                                                    </span>
+                                                )}
+                                                <h3 className="text-base sm:text-lg font-black text-slate-900 leading-tight">
+                                                    {selectedCategory.title}
+                                                </h3>
+                                                <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
+                                                    {matchedBusinesses.length > 0
+                                                        ? `${matchedBusinesses.length} Verified Business${matchedBusinesses.length > 1 ? "es" : ""} in ${selectedCity}`
+                                                        : `Verified Listings & Services in ${selectedCity}`}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <a
+                                            href={`/add-business?mainCategory=${encodeURIComponent(selectedCategory.groupTitle || "")}&subCategory=${encodeURIComponent(selectedCategory.title || "")}`}
+                                            className="shrink-0 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition-all flex items-center gap-1 cursor-pointer"
+                                        >
+                                            <span>+ Add Business</span>
+                                        </a>
                                     </div>
-                                    <div>
-                                        <h3 className="text-base font-bold text-slate-900 leading-tight">
-                                            {selectedCategory.title}
-                                        </h3>
-                                        {selectedCategory.sub && (
-                                            <p className="text-xs font-semibold text-blue-600 mt-0.5">
-                                                {selectedCategory.sub}
-                                            </p>
-                                        )}
-                                        <p className="text-xs text-slate-500 mt-0.5">
-                                            Verified listings in {selectedCity}
-                                        </p>
-                                    </div>
+
+                                    {/* List of Verified Businesses */}
+                                    {matchedBusinesses.length > 0 ? (
+                                        <div className="space-y-4 max-h-[62vh] overflow-y-auto pr-1">
+                                            {matchedBusinesses.map((biz) => {
+                                                return (
+                                                    <div
+                                                        key={biz.id}
+                                                        className="bg-slate-50/80 hover:bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 p-4 transition-all shadow-2xs hover:shadow-md space-y-3"
+                                                    >
+                                                        {/* Company Header */}
+                                                        <div className="flex items-start gap-3">
+                                                            {biz.logo ? (
+                                                                <img
+                                                                    src={biz.logo}
+                                                                    alt={biz.title}
+                                                                    className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl object-cover border border-slate-200 shadow-2xs shrink-0"
+                                                                />
+                                                            ) : (
+                                                                <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-black text-xl flex items-center justify-center shrink-0 shadow-2xs">
+                                                                    {biz.title ? biz.title.charAt(0).toUpperCase() : "B"}
+                                                                </div>
+                                                            )}
+
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                                    <h4 className="text-base font-black text-slate-900 leading-snug">
+                                                                        {biz.title}
+                                                                    </h4>
+                                                                    <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0">
+                                                                        ✓ Verified
+                                                                    </span>
+                                                                </div>
+                                                                <p className="text-xs text-slate-500 font-semibold mt-0.5">
+                                                                    Owner: <span className="text-slate-800 font-bold">{biz.owner || "SN Business Vendor"}</span>
+                                                                </p>
+                                                                <div className="flex items-center gap-1 text-[11px] text-slate-500 mt-1">
+                                                                    <PinLocationIcon className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                                                                    <span className="truncate">{biz.address || biz.city || selectedCity}</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        {/* 3-4 Photos Gallery Strip */}
+                                                        {Array.isArray(biz.photos) && biz.photos.length > 0 && (
+                                                            <div>
+                                                                <div className="text-[10px] font-bold text-slate-400 mb-1 flex items-center gap-1">
+                                                                    <span>Gallery / Work Photos ({biz.photos.length}):</span>
+                                                                </div>
+                                                                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                                                    {biz.photos.slice(0, 4).map((imgUrl, imgIdx) => (
+                                                                        <div
+                                                                            key={imgIdx}
+                                                                            onClick={() => window.open(imgUrl, "_blank")}
+                                                                            className="aspect-video sm:aspect-square rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-2xs group/img relative cursor-pointer"
+                                                                            title="Click to view full photo"
+                                                                        >
+                                                                            <img
+                                                                                src={imgUrl}
+                                                                                alt={`${biz.title}-photo-${imgIdx}`}
+                                                                                className="w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-200"
+                                                                            />
+                                                                            <div className="absolute inset-0 bg-black/10 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
+                                                                                <span className="text-[10px] text-white font-bold bg-black/60 px-1.5 py-0.5 rounded-md">View</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        {/* Services Offered */}
+                                                        {biz.services && (
+                                                            <div className="bg-blue-50/70 border border-blue-100 rounded-xl p-2.5">
+                                                                <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 block mb-1">
+                                                                    Services &amp; Offerings:
+                                                                </span>
+                                                                <div className="flex flex-wrap gap-1.5">
+                                                                    {biz.services.split(",").map((s, sIdx) => (
+                                                                        <span
+                                                                            key={sIdx}
+                                                                            className="text-[11px] font-bold text-slate-700 bg-white border border-slate-200/80 px-2 py-0.5 rounded-lg shadow-2xs"
+                                                                        >
+                                                                            {s.trim()}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        {/* Description */}
+                                                        {biz.description && (
+                                                            <p className="text-xs text-slate-600 italic bg-white p-2.5 rounded-xl border border-slate-100 leading-relaxed">
+                                                                &ldquo;{biz.description}&rdquo;
+                                                            </p>
+                                                        )}
+
+                                                        {/* Action Buttons: Call & WhatsApp */}
+                                                        <div className="pt-1 flex items-center gap-2">
+                                                            <a
+                                                                href={`tel:${biz.phone}`}
+                                                                className="flex-1 py-2.5 px-3 bg-[#1967d2] hover:bg-blue-700 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
+                                                            >
+                                                                <PhoneIcon className="w-3.5 h-3.5" />
+                                                                <span>Call: {biz.phone}</span>
+                                                            </a>
+                                                            <a
+                                                                href={`https://wa.me/91${(biz.phone || "").replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello ${biz.title}, I found your listing on SN Business and would like more details.`)}`}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                className="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
+                                                            >
+                                                                <span>💬 WhatsApp Enquiry</span>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : (
+                                        /* Empty state when no business is approved yet */
+                                        <div className="bg-slate-50 rounded-2xl p-6 text-center border border-dashed border-slate-300 space-y-3">
+                                            <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl mx-auto flex items-center justify-center">
+                                                <StorefrontIcon className="w-6 h-6" />
+                                            </div>
+                                            <div>
+                                                <h4 className="text-sm font-black text-slate-900">
+                                                    इस सब-कैटेगरी में कोई अनुमोदित बिजनेस अभी नहीं है
+                                                </h4>
+                                                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
+                                                    क्या आप <strong className="text-slate-800">{selectedCategory.title}</strong> में अपनी सेवाएँ देते हैं? अपनी कंपनी का नाम, लोगो, 3-4 तस्वीरें और मोबाइल नंबर दर्ज करें।
+                                                </p>
+                                            </div>
+                                            <a
+                                                href={`/add-business?mainCategory=${encodeURIComponent(selectedCategory.groupTitle || "")}&subCategory=${encodeURIComponent(selectedCategory.title || "")}`}
+                                                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black shadow-md transition-all active:scale-95 cursor-pointer"
+                                            >
+                                                <span>+ यहाँ अपना बिजनेस जोड़ें (Free Listing)</span>
+                                            </a>
+                                        </div>
+                                    )}
                                 </div>
-                                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1.5">
-                                    <div className="flex justify-between">
-                                        <span className="font-semibold text-slate-700">Verified Providers:</span>
-                                        <span className="font-bold text-blue-600">35+ Available</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span className="font-semibold text-slate-700">Instant Contact:</span>
-                                        <span className="text-emerald-600 font-bold">WhatsApp &amp; Direct Call</span>
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <input
-                                        type="tel"
-                                        placeholder="Enter your mobile number"
-                                        className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    />
-                                    <button
-                                        onClick={() => {
-                                            alert(`Details for ${selectedCategory.title} sent to your phone!`);
-                                            setActiveModal(null);
-                                        }}
-                                        className="w-full bg-[#1967d2] hover:bg-blue-700 text-white font-bold py-2 rounded-lg text-xs shadow-xs transition-all"
-                                    >
-                                        Get Instant Provider Numbers
-                                    </button>
-                                </div>
-                            </div>
-                        )}
+                            );
+                        })()}
 
                         {activeModal === "account" && (
                             <div>

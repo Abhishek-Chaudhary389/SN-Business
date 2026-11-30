@@ -207,7 +207,7 @@ function MenuHamburgerIcon({ className = "w-5 h-5" }) {
 }
 
 // Default preset categories matching the live Home page
-const DEFAULT_CATEGORIES = [
+export const DEFAULT_CATEGORIES = [
     {
         id: "educational-hub",
         title: "EDUCATIONAL HUB",
@@ -391,7 +391,14 @@ export default function AdminDashboard({ onLogout }) {
     const [listingForm, setListingForm] = useState({
         id: "",
         title: "",
-        category: "B2B Deals & Wholesale",
+        category: "Coaching Classes",
+        mainCategory: "EDUCATIONAL HUB",
+        mainCategoryId: "educational-hub",
+        subCategory: "Coaching Classes",
+        subCategoryId: "coaching-classes",
+        logo: "",
+        photos: [],
+        services: "",
         owner: "",
         phone: "",
         city: "Sant Kabir Nagar",
@@ -590,7 +597,14 @@ export default function AdminDashboard({ onLogout }) {
         setListingForm({
             id: listing.id,
             title: listing.title || "",
-            category: listing.category || "B2B Deals & Wholesale",
+            category: listing.category || listing.subCategory || "Coaching Classes",
+            mainCategory: listing.mainCategory || "EDUCATIONAL HUB",
+            mainCategoryId: listing.mainCategoryId || "educational-hub",
+            subCategory: listing.subCategory || listing.category || "Coaching Classes",
+            subCategoryId: listing.subCategoryId || "",
+            logo: listing.logo || "",
+            photos: Array.isArray(listing.photos) ? listing.photos : [],
+            services: listing.services || "",
             owner: listing.owner || "",
             phone: listing.phone || "",
             city: listing.city || "Sant Kabir Nagar",
@@ -605,9 +619,16 @@ export default function AdminDashboard({ onLogout }) {
     const handleOpenAddListing = () => {
         setEditingListing(null);
         setListingForm({
-            id: Date.now().toString(),
+            id: `listing-${Date.now()}`,
             title: "",
-            category: "B2B Deals & Wholesale",
+            category: "Coaching Classes",
+            mainCategory: "EDUCATIONAL HUB",
+            mainCategoryId: "educational-hub",
+            subCategory: "Coaching Classes",
+            subCategoryId: "coaching-classes",
+            logo: "",
+            photos: [],
+            services: "",
             owner: "Admin Added",
             phone: "",
             city: "Sant Kabir Nagar",
@@ -1846,11 +1867,18 @@ export default function AdminDashboard({ onLogout }) {
                                                 <div>
                                                     {/* Card Header Bar */}
                                                     <div className="p-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
-                                                        <span className="text-[11px] font-black uppercase text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-0.5 rounded-full truncate">
-                                                            {item.category || "General Business"}
-                                                        </span>
+                                                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                                                            {item.mainCategory && (
+                                                                <span className="text-[10px] font-black uppercase text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2 py-0.5 rounded-full">
+                                                                    {item.mainCategory}
+                                                                </span>
+                                                            )}
+                                                            <span className="text-[10px] font-black uppercase text-blue-700 bg-blue-50 border border-blue-200/70 px-2 py-0.5 rounded-full truncate max-w-[130px]">
+                                                                {item.subCategory || item.category || "General Business"}
+                                                            </span>
+                                                        </div>
                                                         <span
-                                                            className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                                                            className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border shrink-0 ${
                                                                 isPending
                                                                     ? "bg-amber-100 text-amber-800 border-amber-300"
                                                                     : isRejected
@@ -1864,17 +1892,66 @@ export default function AdminDashboard({ onLogout }) {
 
                                                     {/* Card Body */}
                                                     <div className="p-4 space-y-3">
-                                                        <div>
-                                                            <h3 className="text-base font-black text-slate-900 leading-snug line-clamp-1">
-                                                                {item.title}
-                                                            </h3>
-                                                            <p className="text-xs text-slate-400 font-semibold mt-0.5">
-                                                                Owner: <span className="text-slate-700 font-bold">{item.owner || "SN Business Vendor"}</span>
-                                                            </p>
+                                                        {/* Logo + Company Header */}
+                                                        <div className="flex items-start gap-3">
+                                                            {item.logo ? (
+                                                                <img
+                                                                    src={item.logo}
+                                                                    alt={item.title}
+                                                                    className="w-12 h-12 rounded-2xl object-cover border border-slate-200/80 shadow-2xs shrink-0"
+                                                                />
+                                                            ) : (
+                                                                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-black text-lg flex items-center justify-center shrink-0 shadow-2xs">
+                                                                    {item.title ? item.title.charAt(0).toUpperCase() : "B"}
+                                                                </div>
+                                                            )}
+                                                            <div className="min-w-0 flex-1">
+                                                                <h3 className="text-base font-black text-slate-900 leading-snug line-clamp-1">
+                                                                    {item.title}
+                                                                </h3>
+                                                                <p className="text-xs text-slate-400 font-semibold mt-0.5">
+                                                                    Owner: <span className="text-slate-700 font-bold">{item.owner || "SN Business Vendor"}</span>
+                                                                </p>
+                                                            </div>
                                                         </div>
 
+                                                        {/* 3-4 Photos Thumbnail Gallery */}
+                                                        {Array.isArray(item.photos) && item.photos.length > 0 && (
+                                                            <div>
+                                                                <div className="text-[10px] font-bold text-slate-400 mb-1.5 flex items-center gap-1">
+                                                                    <PhotoIcon className="w-3 h-3 text-slate-400" />
+                                                                    <span>कंपनी / कार्य की तस्वीरें ({item.photos.length}):</span>
+                                                                </div>
+                                                                <div className="grid grid-cols-4 gap-1.5">
+                                                                    {item.photos.slice(0, 4).map((p, pIdx) => (
+                                                                        <div key={pIdx} className="aspect-video sm:aspect-square rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
+                                                                            <img
+                                                                                src={p}
+                                                                                alt={`work-${pIdx}`}
+                                                                                className="w-full h-full object-cover hover:scale-110 transition-transform cursor-pointer"
+                                                                                onClick={() => window.open(p, "_blank")}
+                                                                                title="Click to view full image"
+                                                                            />
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        {/* Services Offered */}
+                                                        {item.services && (
+                                                            <div className="bg-amber-50/70 border border-amber-200/60 rounded-xl p-2 text-xs">
+                                                                <span className="text-[10px] font-black uppercase text-amber-800 block mb-0.5">
+                                                                    Services Provided:
+                                                                </span>
+                                                                <span className="text-amber-900 font-semibold line-clamp-2 text-[11px]">
+                                                                    {item.services}
+                                                                </span>
+                                                            </div>
+                                                        )}
+
                                                         {/* Phone & Location */}
-                                                        <div className="space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                                        <div className="space-y-1.5 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
                                                             <div className="flex items-center gap-2">
                                                                 <PhoneIcon className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                                                                 <span className="font-bold text-slate-900">{item.phone || "Not provided"}</span>
@@ -3293,32 +3370,68 @@ export default function AdminDashboard({ onLogout }) {
                                 />
                             </div>
 
+                            {/* Main & Sub Category Selection */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                                        Category (कैटेगरी) *
+                                        Main Category (मुख्य श्रेणी) *
                                     </label>
                                     <select
-                                        value={listingForm.category}
-                                        onChange={(e) => setListingForm({ ...listingForm, category: e.target.value })}
+                                        value={listingForm.mainCategoryId || ""}
+                                        onChange={(e) => {
+                                            const selectedCat = categories.find((c) => c.id === e.target.value);
+                                            const firstSub = selectedCat?.items?.[0];
+                                            setListingForm({
+                                                ...listingForm,
+                                                mainCategoryId: e.target.value,
+                                                mainCategory: selectedCat ? selectedCat.title : "GENERAL",
+                                                subCategory: firstSub ? firstSub.title : "",
+                                                subCategoryId: firstSub ? firstSub.id : "",
+                                                category: firstSub ? firstSub.title : ""
+                                            });
+                                        }}
                                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none bg-white"
                                     >
-                                        <option value="B2B Deals & Wholesale">B2B Deals &amp; Wholesale</option>
-                                        <option value="EDUCATIONAL HUB">Educational Hub</option>
-                                        <option value="OFFERS & EVENTS">Offers &amp; Events</option>
-                                        <option value="NEARBY LOCAL SERVICES">Nearby Local Services</option>
-                                        <option value="RENTAL PROPERTIES">Rental Properties</option>
-                                        <option value="PROPERTIES & ASSETS FOR SALE">Properties for Sale</option>
-                                        <option value="TOUR AND TRAVELS">Tour and Travels</option>
-                                        <option value="REPAIR & HOME SERVICES">Repair &amp; Home Services</option>
-                                        <option value="BUSINESS & PROFESSIONAL SERVICES">Business Services</option>
-                                        <option value="General Business">General Business</option>
+                                        {categories.map((c) => (
+                                            <option key={c.id} value={c.id}>
+                                                {c.title}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
 
                                 <div>
                                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                                        Approval Status (स्थिति) *
+                                        Sub Category (उप-श्रेणी) *
+                                    </label>
+                                    <select
+                                        value={listingForm.subCategoryId || listingForm.subCategory || ""}
+                                        onChange={(e) => {
+                                            const curCat = categories.find((c) => c.id === listingForm.mainCategoryId) || categories[0];
+                                            const subItem = curCat?.items?.find((s) => s.id === e.target.value || s.title === e.target.value);
+                                            setListingForm({
+                                                ...listingForm,
+                                                subCategoryId: subItem ? subItem.id : e.target.value,
+                                                subCategory: subItem ? subItem.title : e.target.value,
+                                                category: subItem ? subItem.title : e.target.value
+                                            });
+                                        }}
+                                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none bg-white"
+                                    >
+                                        {((categories.find((c) => c.id === listingForm.mainCategoryId) || categories[0])?.items || []).map((sub) => (
+                                            <option key={sub.id} value={sub.id}>
+                                                {sub.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            {/* Status & Logo */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                                        Approval Status (स्वीकृति स्थिति) *
                                     </label>
                                     <select
                                         value={listingForm.status}
@@ -3330,6 +3443,33 @@ export default function AdminDashboard({ onLogout }) {
                                         <option value="rejected">Rejected (अस्वीकृत)</option>
                                     </select>
                                 </div>
+
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                                        Company Logo URL (लोगो)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={listingForm.logo || ""}
+                                        onChange={(e) => setListingForm({ ...listingForm, logo: e.target.value })}
+                                        placeholder="https://... या इमेज URL"
+                                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Services Provided */}
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Services Provided (प्रदान की जाने वाली सेवाएँ)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={listingForm.services || ""}
+                                    onChange={(e) => setListingForm({ ...listingForm, services: e.target.value })}
+                                    placeholder="उदा: IIT-JEE, NEET, Foundation, Test Series, Library"
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none"
+                                />
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
