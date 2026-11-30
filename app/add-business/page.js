@@ -40,6 +40,12 @@ export default function AddBusinessPage() {
     // UI state
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [toastNotification, setToastNotification] = useState({ show: false, message: "", type: "success" });
+
+    const showPopup = (msg, type = "success") => {
+        setToastNotification({ show: true, message: msg, type });
+        setTimeout(() => setToastNotification({ show: false, message: "", type: "success" }), 3500);
+    };
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -105,11 +111,13 @@ export default function AddBusinessPage() {
 
     const handleRemovePhoto = (index) => {
         setPhotos((prev) => prev.filter((_, i) => i !== index));
+        showPopup("🗑️ फ़ोटो हटा दी गई!", "delete");
     };
 
     const handleAddSamplePhoto = (url) => {
         if (photos.length < 4) {
             setPhotos((prev) => [...prev, url]);
+            showPopup("✓ फ़ोटो जोड़ी गई!");
         }
     };
 
@@ -117,7 +125,7 @@ export default function AddBusinessPage() {
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!companyName.trim() || !phone.trim() || !selectedMainCatId || !selectedSubCatId) {
-            alert("कृपया सभी आवश्यक फ़ील्ड (कंपनी नाम, मोबाइल नंबर, मुख्य व सब-कैटेगरी) भरें।");
+            showPopup("कृपया सभी आवश्यक फ़ील्ड (कंपनी नाम, मोबाइल नंबर, मुख्य व सब-कैटेगरी) भरें।", "delete");
             return;
         }
 
@@ -130,12 +138,8 @@ export default function AddBusinessPage() {
             id: `listing-${Date.now()}`,
             title: companyName.trim(),
             owner: ownerName.trim() || "SN Business Vendor",
-            logo: logo || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=200&q=80",
-            photos: photos.length > 0 ? photos : [
-                "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80",
-                "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-                "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80"
-            ],
+            logo: logo || "",
+            photos: photos.length > 0 ? photos : [],
             phone: phone.trim(),
             email: email.trim(),
             city: city,
@@ -156,18 +160,23 @@ export default function AddBusinessPage() {
             const saved = localStorage.getItem("sn_user_listings");
             if (saved) {
                 try {
-                    existing = JSON.parse(saved);
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        existing = parsed.filter(item => !item.id?.toString().startsWith("biz-"));
+                    }
                 } catch (e) {}
             }
-            const updated = [newListing, ...existing];
+            const updated = [newListing, ...existing.filter(l => l.id !== newListing.id)];
             localStorage.setItem("sn_user_listings", JSON.stringify(updated));
             window.dispatchEvent(new Event("storage"));
             window.dispatchEvent(new Event("sn_listings_updated"));
+            window.dispatchEvent(new Event("sn_ads_updated"));
         }
 
         setTimeout(() => {
             setIsSubmitting(false);
             setIsSubmitted(true);
+            showPopup("✓ आपकी लिस्टिंग सफलतापूर्वक सबमिट हो गई! एडमिन द्वारा सत्यापन के बाद यह लाइव हो जाएगी।");
         }, 600);
     };
 
@@ -613,6 +622,24 @@ export default function AddBusinessPage() {
                     </form>
                 )}
             </main>
+
+            {/* Global Toast Notification Popup */}
+            {toastNotification.show && (
+                <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-3 duration-200">
+                    <div className={`px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border text-xs sm:text-sm font-bold text-white ${
+                        toastNotification.type === "delete"
+                            ? "bg-rose-900/95 border-rose-500 shadow-rose-950/40"
+                            : "bg-slate-900/95 border-emerald-500 shadow-black/40"
+                    }`}>
+                        <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                            toastNotification.type === "delete" ? "bg-rose-500/20 text-rose-400" : "bg-emerald-500/20 text-emerald-400"
+                        }`}>
+                            {toastNotification.type === "delete" ? "🗑️" : "✓"}
+                        </div>
+                        <span className="leading-snug">{toastNotification.message}</span>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

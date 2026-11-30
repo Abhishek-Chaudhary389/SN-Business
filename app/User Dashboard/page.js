@@ -188,6 +188,12 @@ export default function UserDashboardPage() {
     const [profilePhone, setProfilePhone] = useState("");
     const [profileEmail, setProfileEmail] = useState("");
     const [profileSaved, setProfileSaved] = useState(false);
+    const [toastNotification, setToastNotification] = useState({ show: false, message: "", type: "success" });
+
+    const showPopup = (msg, type = "success") => {
+        setToastNotification({ show: true, message: msg, type });
+        setTimeout(() => setToastNotification({ show: false, message: "", type: "success" }), 3500);
+    };
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -220,11 +226,20 @@ export default function UserDashboardPage() {
                 const savedListings = localStorage.getItem("sn_user_listings");
                 if (savedListings) {
                     try {
-                        setListings(JSON.parse(savedListings));
+                        const parsed = JSON.parse(savedListings);
+                        if (Array.isArray(parsed)) {
+                            const clean = parsed.filter(item => !item.id?.toString().startsWith("biz-"));
+                            if (clean.length !== parsed.length) {
+                                localStorage.setItem("sn_user_listings", JSON.stringify(clean));
+                            }
+                            setListings(clean);
+                            return;
+                        }
                     } catch (e) {
                         console.error("Failed to parse listings", e);
                     }
                 }
+                setListings([]);
             };
             loadListings();
 
@@ -281,6 +296,7 @@ export default function UserDashboardPage() {
 
     const handleRemovePhoto = (index) => {
         setPhotos((prev) => prev.filter((_, i) => i !== index));
+        showPopup("🗑️ फ़ोटो सफलतापूर्वक हटा दी गई!", "delete");
     };
 
     const handleLogout = () => {
@@ -292,53 +308,102 @@ export default function UserDashboardPage() {
 
     const handleCreateListing = (e) => {
         e.preventDefault();
-        if (!newTitle.trim()) return;
+        if (!newTitle.trim()) {
+            showPopup("कृपया व्यवसाय का नाम भरें!", "delete");
+            return;
+        }
 
         setIsSubmitting(true);
-        setTimeout(() => {
-            const subCatObj = subCategories.find((s) => s.id === selectedSubCatId);
-            const subCatTitle = subCatObj ? subCatObj.title : (newCategory || "General Business");
 
-            const newItem = {
-                id: Date.now().toString(),
-                title: newTitle.trim(),
-                owner: ownerName.trim() || user?.name || "SN Business Vendor",
-                phone: whatsappNumber.trim() || user?.phone || "",
-                city: "Gorakhpur",
-                address: newAddress.trim() || "Gorakhpur",
-                website: newWebsite.trim(),
-                category: subCatTitle,
-                mainCategory: selectedGroup ? selectedGroup.title : "GENERAL",
-                mainCategoryId: selectedMainCatId,
-                subCategory: subCatTitle,
-                subCategoryId: selectedSubCatId,
-                services: services.trim() || subCatTitle,
-                description: businessDescription.trim(),
-                logo: logo || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=200&q=80",
-                photos: photos.length > 0 ? photos : [
-                    "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80"
-                ],
-                status: "pending", // Newly submitted listing starts in pending verification
-                createdAt: new Date().toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                }),
-            };
+        const subCatObj = subCategories.find((s) => s.id === selectedSubCatId);
+        const subCatTitle = subCatObj ? subCatObj.title : (newCategory || "General Business");
 
-            const updated = [newItem, ...listings];
+        const newItem = {
+            id: `listing-${Date.now()}`,
+            title: newTitle.trim(),
+            owner: ownerName.trim() || user?.name || "SN Business Vendor",
+            phone: whatsappNumber.trim() || user?.phone || "",
+            email: user?.email || "",
+            city: "Gorakhpur",
+            address: newAddress.trim() || "Gorakhpur",
+            website: newWebsite.trim(),
+            category: subCatTitle,
+            mainCategory: selectedGroup ? selectedGroup.title : "GENERAL",
+            mainCategoryId: selectedMainCatId,
+            subCategory: subCatTitle,
+            subCategoryId: selectedSubCatId,
+            services: services.trim() || subCatTitle,
+            description: businessDescription.trim(),
+            logo: logo || "",
+            photos: photos.length > 0 ? photos : [],
+            status: "pending", // Newly submitted listing starts in pending verification
+            createdAt: new Date().toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            }),
+        };
+
+        // Always read fresh from localStorage so we never lose existing listings
+        let existingListings = [];
+        if (typeof window !== "undefined") {
+            const saved = localStorage.getItem("sn_user_listings");
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        existingListings = parsed.filter(item => !item.id?.toString().startsWith("biz-"));
+                    }
+                } catch (err) {}
+            }
+            const updated = [newItem, ...existingListings.filter(l => l.id !== newItem.id)];
+            localStorage.setItem("sn_user_listings", JSON.stringify(updated));
             setListings(updated);
+            window.dispatchEvent(new Event("storage"));
+            window.dispatchEvent(new Event("sn_listings_updated"));
+            window.dispatchEvent(new Event("sn_ads_updated"));
+        }
+
+        // Reset inputs
+        setNewTitle("");
+        setSelectedMainCatId("");
+        setSelectedSubCatId("");
+        setNewCategory("");
+        setNewAddress("");
+        setNewWebsite("");
+        setServices("");
+        setBusinessDescription("");
+        setLogo("");
+        setPhotos([]);
+        setIsSubmitting(false);
+
+        // Close modal and show popup
+        setIsAddModalOpen(false);
+        setFormSubmitted(true);
+        showPopup("✓ आपकी लिस्टिंग सफलतापूर्वक सबमिट हो गई! एडमिन अप्रूवल के बाद यह लाइव हो जाएगी।");
+    };
+
+    const handleDeleteListing = (id, title) => {
+        if (window.confirm(`क्या आप लिस्टिंग "${title}" को हटाना चाहते हैं?`)) {
+            let updatedList = listings.filter((l) => l.id !== id);
+            setListings(updatedList);
             if (typeof window !== "undefined") {
-                localStorage.setItem("sn_user_listings", JSON.stringify(updated));
+                const saved = localStorage.getItem("sn_user_listings");
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed)) {
+                            updatedList = parsed.filter((l) => l.id !== id);
+                            localStorage.setItem("sn_user_listings", JSON.stringify(updatedList));
+                        }
+                    } catch (e) {}
+                }
                 window.dispatchEvent(new Event("storage"));
                 window.dispatchEvent(new Event("sn_listings_updated"));
                 window.dispatchEvent(new Event("sn_ads_updated"));
             }
-
-            setIsSubmitting(false);
-            setFormSubmitted(true);
-        }, 500);
+            showPopup(`🗑️ लिस्टिंग "${title}" सफलतापूर्वक हटा दी गई!`, "delete");
+        }
     };
 
     const handleSaveProfile = (e) => {
@@ -355,6 +420,7 @@ export default function UserDashboardPage() {
         }
         setProfileSaved(true);
         setTimeout(() => setProfileSaved(false), 2500);
+        showPopup("✓ प्रोफ़ाइल विवरण सफलतापूर्वक सबमिट हो गया!");
     };
 
     // Metrics
@@ -832,6 +898,18 @@ export default function UserDashboardPage() {
                                                 <span className="text-slate-400">City:</span>
                                                 <span className="font-medium">{item.city}</span>
                                             </p>
+                                        </div>
+
+                                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                            <span className="text-[10px] text-slate-400">Submitted</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDeleteListing(item.id, item.title)}
+                                                className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
+                                                title="Delete Listing"
+                                            >
+                                                <span>🗑️ हटाएं (Delete)</span>
+                                            </button>
                                         </div>
                                     </div>
                                 ))}
@@ -1871,6 +1949,24 @@ export default function UserDashboardPage() {
 
             {/* 4. FOOTER */}
             <Footer />
+
+            {/* Global Toast Notification Popup */}
+            {toastNotification.show && (
+                <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-3 duration-200">
+                    <div className={`px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border text-xs sm:text-sm font-bold text-white ${
+                        toastNotification.type === "delete"
+                            ? "bg-rose-900/95 border-rose-500 shadow-rose-950/40"
+                            : "bg-slate-900/95 border-emerald-500 shadow-black/40"
+                    }`}>
+                        <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                            toastNotification.type === "delete" ? "bg-rose-500/20 text-rose-400" : "bg-emerald-500/20 text-emerald-400"
+                        }`}>
+                            {toastNotification.type === "delete" ? "🗑️" : "✓"}
+                        </div>
+                        <span className="leading-snug">{toastNotification.message}</span>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

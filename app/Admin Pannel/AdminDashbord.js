@@ -470,12 +470,26 @@ export default function AdminDashboard({ onLogout }) {
                     try {
                         const parsedListings = JSON.parse(savedListings);
                         if (Array.isArray(parsedListings)) {
-                            setUserListings(parsedListings);
+                            // Automatically purge dummy seed entries
+                            const cleanListings = parsedListings.filter(
+                                (item) => !item.id?.toString().startsWith("biz-") &&
+                                          item.title !== "Apex Coaching Classes & Academy" &&
+                                          item.title !== "Target IAS & PCS Academy" &&
+                                          item.title !== "Central Self Study Library & Reading Room" &&
+                                          item.title !== "Apex Cool Tech (AC Service & Repair)" &&
+                                          item.title !== "Royal Grand Banquet Hall & Marriage Lawn"
+                            );
+                            if (cleanListings.length !== parsedListings.length) {
+                                localStorage.setItem("sn_user_listings", JSON.stringify(cleanListings));
+                            }
+                            setUserListings(cleanListings);
+                            return;
                         }
                     } catch (e) {
                         console.error("Failed to parse saved user listings:", e);
                     }
                 }
+                setUserListings([]);
             };
             loadUserListings();
 
@@ -568,12 +582,25 @@ export default function AdminDashboard({ onLogout }) {
     };
 
     // --- User Business Listings Operations ---
+    const handleClearDummyData = () => {
+        const clean = userListings.filter(
+            (item) => !item.id?.toString().startsWith("biz-") &&
+                      item.title !== "Apex Coaching Classes & Academy" &&
+                      item.title !== "Target IAS & PCS Academy" &&
+                      item.title !== "Central Self Study Library & Reading Room" &&
+                      item.title !== "Apex Cool Tech (AC Service & Repair)" &&
+                      item.title !== "Royal Grand Banquet Hall & Marriage Lawn"
+        );
+        saveUserListings(clean);
+        showToast("🗑️ सभी डमी लिस्टिंग्स हटा दी गई हैं!");
+    };
+
     const handleApproveListing = (listingId, listingTitle) => {
         const updated = userListings.map((l) =>
             l.id === listingId ? { ...l, status: "active" } : l
         );
         saveUserListings(updated);
-        showToast(`लिस्टिंग "${listingTitle}" स्वीकृत (Approved & Live) हो गई!`);
+        showToast(`✓ लिस्टिंग "${listingTitle}" स्वीकृत (Approved & Live) हो गई!`);
     };
 
     const handleRejectListing = (listingId, listingTitle) => {
@@ -581,14 +608,14 @@ export default function AdminDashboard({ onLogout }) {
             l.id === listingId ? { ...l, status: "rejected" } : l
         );
         saveUserListings(updated);
-        showToast(`लिस्टिंग "${listingTitle}" अस्वीकृत (Rejected) कर दी गई।`);
+        showToast(`✕ लिस्टिंग "${listingTitle}" अस्वीकृत (Rejected) कर दी गई।`);
     };
 
     const handleDeleteUserListing = (listingId, listingTitle) => {
         if (window.confirm(`क्या आप लिस्टिंग "${listingTitle}" को स्थायी रूप से हटाना चाहते हैं?`)) {
             const updated = userListings.filter((l) => l.id !== listingId);
             saveUserListings(updated);
-            showToast(`लिस्टिंग "${listingTitle}" हटा दी गई।`);
+            showToast(`🗑️ लिस्टिंग "${listingTitle}" सफलतापूर्वक हटा दी गई!`);
         }
     };
 
@@ -652,7 +679,7 @@ export default function AdminDashboard({ onLogout }) {
             updated = userListings.map((l) =>
                 l.id === editingListing.id ? { ...listingForm } : l
             );
-            showToast(`लिस्टिंग "${listingForm.title}" अपडेट हो गई!`);
+            showToast(`✓ लिस्टिंग "${listingForm.title}" सफलतापूर्वक सबमिट हो गई!`);
         } else {
             const newL = {
                 ...listingForm,
@@ -660,7 +687,7 @@ export default function AdminDashboard({ onLogout }) {
                 createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })
             };
             updated = [newL, ...userListings];
-            showToast(`नई लिस्टिंग "${listingForm.title}" जोड़ दी गई!`);
+            showToast(`✓ नई लिस्टिंग "${listingForm.title}" सफलतापूर्वक सबमिट हो गई!`);
         }
         saveUserListings(updated);
         setIsListingModalOpen(false);
@@ -1365,6 +1392,31 @@ export default function AdminDashboard({ onLogout }) {
                     {/* VIEW 1: DASHBOARD OVERVIEW (Central Data Hub & Cards only appear here) */}
                     {activeTab === "dashboard" && (
                         <div className="space-y-6">
+                            {/* Urgent Pending Listings Notification Banner */}
+                            {pendingListingsCount > 0 && (
+                                <div className="bg-gradient-to-r from-amber-500/15 via-amber-400/20 to-orange-400/15 border-2 border-amber-400 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm animate-pulse">
+                                    <div className="flex items-center gap-3.5">
+                                        <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-black text-xl shrink-0 shadow-sm">
+                                            🔔
+                                        </div>
+                                        <div>
+                                            <h4 className="text-sm sm:text-base font-black text-amber-950">
+                                                {pendingListingsCount} नई बिजनेस लिस्टिंग सत्यापन (Approval) के लिए आई है!
+                                            </h4>
+                                            <p className="text-xs text-amber-900/80 font-medium mt-0.5">
+                                                यूज़र डैशबोर्ड / वेबसाइट से सबमिट किए गए वेंडर प्रोफाइल की तुरंत समीक्षा व अप्रूवल दें।
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={() => { setActiveTab("listings"); setListingFilterStatus("pending"); setSearchQuery(""); }}
+                                        className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black shadow-md whitespace-nowrap cursor-pointer active:scale-95 transition-all self-start sm:self-auto"
+                                    >
+                                        रिव्यू व अप्रूव करें →
+                                    </button>
+                                </div>
+                            )}
+
                             {/* Central Data Hub Banner */}
                             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
                                 <div>
@@ -1703,6 +1755,14 @@ export default function AdminDashboard({ onLogout }) {
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        onClick={handleClearDummyData}
+                                        className="bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 px-3.5 py-2.5 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer"
+                                        title="Clear all dummy/sample listings"
+                                    >
+                                        <span>🗑️</span>
+                                        <span>डमी डेटा साफ़ करें</span>
+                                    </button>
                                     <button
                                         onClick={handleOpenAddListing}
                                         className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-md flex items-center gap-2 active:scale-95 transition-all cursor-pointer"

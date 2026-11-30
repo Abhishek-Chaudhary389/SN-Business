@@ -985,125 +985,6 @@ export const FEATURED_SERVICE_CARDS = [
     },
 ];
 
-export const DEFAULT_APPROVED_BUSINESSES = [
-    {
-        id: "biz-apex-coaching",
-        title: "Apex Coaching Classes & Academy",
-        owner: "Er. Ramesh Verma",
-        logo: "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&w=300&q=80",
-        photos: [
-            "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80"
-        ],
-        phone: "9876543210",
-        email: "apexclasses@gmail.com",
-        city: "Gorakhpur",
-        address: "Near Railway Station Road, Gorakhpur",
-        category: "Coaching Classes",
-        mainCategory: "EDUCATIONAL HUB",
-        mainCategoryId: "educational-hub",
-        subCategory: "Coaching Classes",
-        subCategoryId: "coaching-classes",
-        services: "IIT-JEE, NEET, 9th-12th Foundation, Crash Course, Test Series, Digital Smart Classrooms",
-        description: "गोरखपुर का नंबर-1 कोचिंग संस्थान। आईआईटी-जेईई और नीट की विशेष तैयारी। सर्वश्रेष्ठ शिक्षक टीम व नियमित टेस्ट सीरीज।",
-        status: "active",
-        createdAt: "30 Nov 2026"
-    },
-    {
-        id: "biz-target-ias",
-        title: "Target IAS & PCS Academy",
-        owner: "Dr. Alok Kumar",
-        logo: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=300&q=80",
-        photos: [
-            "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=800&q=80"
-        ],
-        phone: "9838123456",
-        email: "targetias@academy.in",
-        city: "Gorakhpur",
-        address: "Civil Lines, Near University, Gorakhpur",
-        category: "IAS & PCS Academy",
-        mainCategory: "EDUCATIONAL HUB",
-        mainCategoryId: "educational-hub",
-        subCategory: "IAS & PCS Academy",
-        subCategoryId: "ias-pcs-academy",
-        services: "UPSC GS Foundation, UPPSC Pre + Mains, Daily Answer Writing, Mock Interview Sessions, Study Material",
-        description: "सिविल सेवा परीक्षाओं (IAS / PCS) की समग्र और गुणवत्तापूर्ण तैयारी। व्यक्तिगत मार्गदर्शन और आधुनिक लाइब्रेरी सुविधा।",
-        status: "active",
-        createdAt: "29 Nov 2026"
-    },
-    {
-        id: "biz-central-library",
-        title: "Central Self Study Library & Reading Room",
-        owner: "Praveen Yadav",
-        logo: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=300&q=80",
-        photos: [
-            "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=800&q=80"
-        ],
-        phone: "9898012345",
-        city: "Sant Kabir Nagar",
-        address: "Bank Chauraha, Khalilabad, Sant Kabir Nagar",
-        category: "Self Study",
-        mainCategory: "EDUCATIONAL HUB",
-        mainCategoryId: "educational-hub",
-        subCategory: "Self Study",
-        subCategoryId: "self-study",
-        services: "24x7 Fully AC Study Cabin, 5G Wi-Fi, Personal Locker, RO Water, English & Hindi Newspapers, Power Backup",
-        description: "शांत, स्वच्छ और अनुशासित वातानुकूलित सेल्फ स्टडी हॉल। प्रतियोगी परीक्षाओं की तैयारी के लिए सबसे पसंदीदा जगह।",
-        status: "active",
-        createdAt: "28 Nov 2026"
-    },
-    {
-        id: "biz-apex-cool-ac",
-        title: "Apex Cool Tech (AC Service & Repair)",
-        owner: "Mohd. Aslam",
-        logo: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=300&q=80",
-        photos: [
-            "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80"
-        ],
-        phone: "9450123789",
-        city: "Gorakhpur",
-        address: "Medical College Road, Gorakhpur",
-        category: "AC Service",
-        mainCategory: "REPAIR & HOME SERVICES",
-        mainCategoryId: "home-services",
-        subCategory: "AC Service",
-        subCategoryId: "ac-service",
-        services: "Split & Window AC Installation, Jet Foam Wash, Gas Refilling, PCB Repair, AMC Contracts",
-        description: "30 मिनट में त्वरित होम सर्विस। ओरिजिनल पार्ट्स और 90 दिन की वारंटी के साथ विश्वसनीय एसी रिपेयर।",
-        status: "active",
-        createdAt: "27 Nov 2026"
-    },
-    {
-        id: "biz-royal-grand-banquet",
-        title: "Royal Grand Banquet Hall & Marriage Lawn",
-        owner: "Vipin Pandey",
-        logo: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=300&q=80",
-        photos: [
-            "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=80"
-        ],
-        phone: "9839456780",
-        city: "Sant Kabir Nagar",
-        address: "Near Bypass Highway, Khalilabad",
-        category: "Banquet Halls",
-        mainCategory: "RENTAL PROPERTIES",
-        mainCategoryId: "rental-services",
-        subCategory: "Banquet Halls",
-        subCategoryId: "banquet-halls",
-        services: "1500+ Seating AC Banquet, Lush Green Lawn, Luxury Bridal Dressing Suite, Valet Parking, DJ Sound Setup",
-        description: "शाही विवाह, रिंग सेरेमनी, रिसेप्शन व भव्य आयोजनों के लिए खलीलाबाद का सबसे प्रतिष्ठित मैरिज हॉल व लॉन।",
-        status: "active",
-        createdAt: "26 Nov 2026"
-    }
-];
-
 export default function HomePage() {
     const [selectedCity, setSelectedCity] = useState("Gorakhpur");
     const [searchQuery, setSearchQuery] = useState("");
@@ -1113,9 +994,15 @@ export default function HomePage() {
     const [loggedInUser, setLoggedInUser] = useState(null);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [recentListings, setRecentListings] = useState(DEFAULT_RECENT_LISTINGS);
-    const [userListings, setUserListings] = useState(DEFAULT_APPROVED_BUSINESSES);
+    const [userListings, setUserListings] = useState([]);
     const [selectedListing, setSelectedListing] = useState(null);
     const [featuredCards, setFeaturedCards] = useState(FEATURED_SERVICE_CARDS);
+    const [toastNotification, setToastNotification] = useState({ show: false, message: "", type: "success" });
+
+    const showPopup = (msg, type = "success") => {
+        setToastNotification({ show: true, message: msg, type });
+        setTimeout(() => setToastNotification({ show: false, message: "", type: "success" }), 3500);
+    };
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -1160,31 +1047,42 @@ export default function HomePage() {
                 if (savedUserListings) {
                     try {
                         const parsedUser = JSON.parse(savedUserListings);
-                        if (Array.isArray(parsedUser) && parsedUser.length > 0) {
-                            setUserListings(parsedUser);
-                            const customCards = parsedUser.map((item) => ({
-                                id: item.id || `custom-${Date.now()}`,
-                                type: "text",
-                                title: item.title,
-                                author: item.owner || "SN Business Vendor",
-                                phone: item.phone || "9876543210",
-                                city: item.city || "Gorakhpur",
-                                category: item.category || "General Business",
-                                text: `${item.title} - ${item.category}. ${item.address || "Gorakhpur"}. Contact vendor directly for best deals and enquiry.`,
-                                fullText: `${item.title} - ${item.category}. Address: ${item.address || "Gorakhpur"}. Contact: ${item.phone}`,
-                            }));
-                            setRecentListings([...customCards, ...baseListings]);
-                            return;
+                        if (Array.isArray(parsedUser)) {
+                            // Purge any dummy seed items
+                            const cleanListings = parsedUser.filter(
+                                (item) => !item.id?.toString().startsWith("biz-") &&
+                                          item.title !== "Apex Coaching Classes & Academy" &&
+                                          item.title !== "Target IAS & PCS Academy" &&
+                                          item.title !== "Central Self Study Library & Reading Room" &&
+                                          item.title !== "Apex Cool Tech (AC Service & Repair)" &&
+                                          item.title !== "Royal Grand Banquet Hall & Marriage Lawn"
+                            );
+                            if (cleanListings.length !== parsedUser.length) {
+                                localStorage.setItem("sn_user_listings", JSON.stringify(cleanListings));
+                            }
+                            setUserListings(cleanListings);
+
+                            if (cleanListings.length > 0) {
+                                const customCards = cleanListings.map((item) => ({
+                                    id: item.id || `custom-${Date.now()}`,
+                                    type: "text",
+                                    title: item.title,
+                                    author: item.owner || "SN Business Vendor",
+                                    phone: item.phone || "9876543210",
+                                    city: item.city || "Gorakhpur",
+                                    category: item.category || "General Business",
+                                    text: `${item.title} - ${item.category}. ${item.address || "Gorakhpur"}. Contact vendor directly for best deals and enquiry.`,
+                                    fullText: `${item.title} - ${item.category}. Address: ${item.address || "Gorakhpur"}. Contact: ${item.phone}`,
+                                }));
+                                setRecentListings([...customCards, ...baseListings]);
+                                return;
+                            }
                         }
                     } catch (e) {
                         console.error("Failed to parse sn_user_listings", e);
                     }
                 }
-                // Pre-seed default approved listings if empty
-                try {
-                    localStorage.setItem("sn_user_listings", JSON.stringify(DEFAULT_APPROVED_BUSINESSES));
-                } catch (e) {}
-                setUserListings(DEFAULT_APPROVED_BUSINESSES);
+                setUserListings([]);
                 setRecentListings(baseListings);
             };
 
@@ -1228,9 +1126,10 @@ export default function HomePage() {
         if (matchedCity) {
             handleCityChange(matchedCity);
             setSearchQuery("");
+            showPopup(`✓ शहर बदलकर "${matchedCity}" कर दिया गया!`);
             return;
         }
-        alert(`Searching: ${q} in ${selectedCity}`);
+        showPopup(`✓ "${q}" के परिणाम खोजे जा रहे हैं...`);
     };
 
     // Grouped categories with professional titles and elegant subtitles
@@ -2577,8 +2476,8 @@ export default function HomePage() {
                                     />
                                     <button
                                         onClick={() => {
-                                            alert("Download link sent via SMS!");
                                             setActiveModal(null);
+                                            showPopup("✓ ऐप डाउनलोड लिंक आपके मोबाइल पर भेज दिया गया है!");
                                         }}
                                         className="bg-blue-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-blue-700"
                                     >
@@ -2611,8 +2510,8 @@ export default function HomePage() {
                                 />
                                 <button
                                     onClick={() => {
-                                        alert("Thank you! Top schools/colleges will share admission details.");
                                         setActiveModal(null);
+                                        showPopup("✓ स्कूल / कॉलेज पूछताछ सफलतापूर्वक सबमिट हो गई! (Submitted Successfully)");
                                     }}
                                     className="w-full bg-[#f5a623] text-slate-950 font-bold py-2 rounded-lg text-xs hover:bg-amber-500"
                                 >
@@ -2645,8 +2544,8 @@ export default function HomePage() {
                                 </select>
                                 <button
                                     onClick={() => {
-                                        alert("Thank you! Advertising advisors will contact you shortly.");
                                         setActiveModal(null);
+                                        showPopup("✓ विज्ञापन अनुरोध सफलतापूर्वक सबमिट हो गया! (Submitted Successfully)");
                                     }}
                                     className="w-full bg-indigo-600 text-white font-bold py-2 rounded-lg text-xs hover:bg-indigo-700"
                                 >
@@ -2678,8 +2577,8 @@ export default function HomePage() {
                                 />
                                 <button
                                     onClick={() => {
-                                        alert("Thank you! Top verified partners will contact you shortly.");
                                         setActiveModal(null);
+                                        showPopup("✓ कोटेशन अनुरोध सफलतापूर्वक सबमिट हो गया! (Submitted Successfully)");
                                     }}
                                     className="w-full bg-[#f5a623] text-slate-950 font-bold py-2 rounded-lg text-xs hover:bg-amber-500"
                                 >
@@ -3044,6 +2943,24 @@ export default function HomePage() {
                                 </div>
                             </div>
                         )}
+                    </div>
+                </div>
+            )}
+
+            {/* Global Toast Notification Popup */}
+            {toastNotification.show && (
+                <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-3 duration-200">
+                    <div className={`px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border text-xs sm:text-sm font-bold text-white ${
+                        toastNotification.type === "delete"
+                            ? "bg-rose-900/95 border-rose-500 shadow-rose-950/40"
+                            : "bg-slate-900/95 border-emerald-500 shadow-black/40"
+                    }`}>
+                        <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                            toastNotification.type === "delete" ? "bg-rose-500/20 text-rose-400" : "bg-emerald-500/20 text-emerald-400"
+                        }`}>
+                            {toastNotification.type === "delete" ? "🗑️" : "✓"}
+                        </div>
+                        <span className="leading-snug">{toastNotification.message}</span>
                     </div>
                 </div>
             )}
